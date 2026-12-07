@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Fish Thief Game"
-run/main_scene="uid://cqcowx0eucq5r"
+run/main_scene="uid://dera5c0vcvy2u"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -21,6 +21,10 @@ window/size/viewport_width=512
 window/size/viewport_height=256
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[global_group]
+
+Game=""
 
 [gui]
 

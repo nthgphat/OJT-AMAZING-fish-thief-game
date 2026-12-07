@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://dera5c0vcvy2u"]
+
+[ext_resource type="Script" uid="uid://b3wg47ausos6w" path="res://code/game.gd" id="1_m8o8d"]
+[ext_resource type="Texture2D" uid="uid://cmgl7s2nd4ph" path="res://resources/water.png" id="1_xtx6x"]
+[ext_resource type="Texture2D" uid="uid://b2nani150ykkl" path="res://resources/fish_tank.png" id="2_m8o8d"]
+[ext_resource type="PackedScene" uid="uid://b6284rhpov5g6" path="res://fish/fish.scn" id="3_kcgmm"]
+[ext_resource type="PackedScene" uid="uid://bxufnnndkohgw" path="res://code/slot_machine.tscn" id="4_xtx6x"]
+
+[node name="Game" type="Node" unique_id=1048814231 groups=["Game"]]
+script = ExtResource("1_m8o8d")
+
+[node name="Water" type="NinePatchRect" parent="." unique_id=1177423810]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_xtx6x")
+
+[node name="FishTank" type="NinePatchRect" parent="." unique_id=424393602]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_m8o8d")
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16
+
+[node name="Fish" parent="." unique_id=2082277261 instance=ExtResource("3_kcgmm")]
+position = Vector2(200, 216)
+
+[node name="SpinsLabel" type="Label" parent="." unique_id=1280513709]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 184.0
+offset_bottom = 33.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Spins: 10"
+
+[node name="MoneyLabel" type="Label" parent="." unique_id=880587696]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -496.0
+offset_top = 40.0
+offset_right = -328.0
+offset_bottom = 57.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Money: 0"
+
+[node name="MessageLabel" type="Label" parent="." unique_id=583293143]
+offset_left = 200.0
+offset_top = 16.0
+offset_right = 496.0
+offset_bottom = 33.0
+
+[node name="SlotMachine" parent="." unique_id=1273926086 instance=ExtResource("4_xtx6x")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -112.0
+offset_top = -64.0
+offset_right = -112.0
+offset_bottom = -64.0
