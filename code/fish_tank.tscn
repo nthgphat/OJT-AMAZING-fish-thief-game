@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://dvv2yto3ct33j"]
+
+[ext_resource type="Texture2D" uid="uid://cmgl7s2nd4ph" path="res://resources/water.png" id="1_vdexk"]
+[ext_resource type="Texture2D" uid="uid://b2nani150ykkl" path="res://resources/fish_tank.png" id="2_44suv"]
+[ext_resource type="PackedScene" uid="uid://b6284rhpov5g6" path="res://code/fish/fish.scn" id="2_rdlrr"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3jtfm"]
+size = Vector2(18, 256)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h8c3y"]
+size = Vector2(512, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_44suv"]
+size = Vector2(16, 256)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uxxmh"]
+size = Vector2(512, 16)
+
+[node name="FishTank" type="Control" unique_id=172727322]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Water" type="NinePatchRect" parent="." unique_id=623277742]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_vdexk")
+
+[node name="Bounds" type="Node2D" parent="." unique_id=1541190268]
+
+[node name="LeftEdge" type="StaticBody2D" parent="Bounds" unique_id=1019782311]
+position = Vector2(-21, 129)
+
+[node name="Shape" type="CollisionShape2D" parent="Bounds/LeftEdge" unique_id=637183675]
+position = Vector2(14, -1)
+shape = SubResource("RectangleShape2D_3jtfm")
+
+[node name="TopEdge" type="StaticBody2D" parent="Bounds" unique_id=1036195247]
+position = Vector2(256, -21)
+
+[node name="Shape" type="CollisionShape2D" parent="Bounds/TopEdge" unique_id=1746579505]
+position = Vector2(0, 13)
+shape = SubResource("RectangleShape2D_h8c3y")
+
+[node name="RightEdge" type="StaticBody2D" parent="Bounds" unique_id=1187382531]
+position = Vector2(537.75, 128)
+
+[node name="Shape" type="CollisionShape2D" parent="Bounds/RightEdge" unique_id=1122188523]
+position = Vector2(-17.75, 0)
+shape = SubResource("RectangleShape2D_44suv")
+
+[node name="BottomEdge" type="StaticBody2D" parent="Bounds" unique_id=2067655699]
+position = Vector2(256, 282)
+
+[node name="Shape" type="CollisionShape2D" parent="Bounds/BottomEdge" unique_id=1091843001]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_uxxmh")
+
+[node name="Fishes" type="Node2D" parent="." unique_id=1029975277]
+
+[node name="Fish" parent="Fishes" unique_id=2082277261 instance=ExtResource("2_rdlrr")]
+position = Vector2(56, 88)
+
+[node name="FishTank" type="NinePatchRect" parent="." unique_id=565788493]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_44suv")
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16
