@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://c28buefgbhoqe"]
+
+[ext_resource type="Script" uid="uid://b40gvxjb7rqmh" path="res://code/fish/fish.gd" id="1_6ks2c"]
+[ext_resource type="Texture2D" uid="uid://ltircflyxjjm" path="res://resources/blade_fish.png" id="2_mcvu7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3jtfm"]
+
+[node name="Fish" type="CharacterBody2D" unique_id=1967619521]
+collision_layer = 2
+motion_mode = 1
+platform_wall_layers = 1
+script = ExtResource("1_6ks2c")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=158544191]
+texture = ExtResource("2_mcvu7")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=89820545]
+shape = SubResource("RectangleShape2D_3jtfm")

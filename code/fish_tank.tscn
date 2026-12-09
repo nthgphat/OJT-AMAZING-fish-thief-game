@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cmgl7s2nd4ph" path="res://resources/water.png" id="1_vdexk"]
 [ext_resource type="Texture2D" uid="uid://b2nani150ykkl" path="res://resources/fish_tank.png" id="2_44suv"]
-[ext_resource type="PackedScene" uid="uid://b6284rhpov5g6" path="res://code/fish/fish.scn" id="2_rdlrr"]
+[ext_resource type="PackedScene" uid="uid://c28buefgbhoqe" path="res://code/fish/fish.tscn" id="2_rdlrr"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3jtfm"]
 size = Vector2(18, 256)
@@ -63,10 +63,10 @@ position = Vector2(256, 282)
 position = Vector2(0, -18)
 shape = SubResource("RectangleShape2D_uxxmh")
 
-[node name="Fishes" type="Node2D" parent="." unique_id=1029975277]
+[node name="Fishes" type="Node2D" parent="." unique_id=1029975277 groups=["Fishes"]]
 
-[node name="Fish" parent="Fishes" unique_id=2082277261 instance=ExtResource("2_rdlrr")]
-position = Vector2(56, 88)
+[node name="Fish" parent="Fishes" unique_id=1967619521 instance=ExtResource("2_rdlrr")]
+position = Vector2(96, 96)
 
 [node name="FishTank" type="NinePatchRect" parent="." unique_id=565788493]
 layout_mode = 1
@@ -80,3 +80,5 @@ patch_margin_left = 16
 patch_margin_top = 16
 patch_margin_right = 16
 patch_margin_bottom = 16
+
+[editable path="Fishes/Fish"]

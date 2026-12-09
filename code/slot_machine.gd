@@ -2,8 +2,10 @@ extends Control
 
 
 @export var symbol_textures: Array[Texture2D] = []
+@export var fish : PackedScene = preload("res://code/fish/fish.tscn")
 
 @onready var game : Game = get_tree().get_first_node_in_group("Game")
+@onready var fishes := get_tree().get_first_node_in_group("Fishes")
 @onready var slotboxes: Array[TextureRect] = [$SlotBox1/Item, $SlotBox2/Item, $SlotBox3/Item]
 @onready var spin_button : Button = $SpinButton
 
@@ -38,6 +40,11 @@ func _check_result() -> void:
 		elif t1 == symbol_textures[1]:
 			game.spins += 20
 			game.message_label.text = "+20 spins!"
+		elif t1 == symbol_textures[2]:
+			var f : Fish = fish.instantiate()
+			f.position = Vector2i(96, 96)
+			fishes.add_child(f)
+			game.message_label.text = "You got a fish!"
 	else:
 		var money_gained := 0
 		var spins_gained := 0

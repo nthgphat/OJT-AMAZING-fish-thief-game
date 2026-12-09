@@ -1,4 +1,5 @@
 extends CharacterBody2D
+class_name Fish
 
 
 @export var speed: float = 20.0
