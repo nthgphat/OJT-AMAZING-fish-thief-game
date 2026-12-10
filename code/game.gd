@@ -2,6 +2,10 @@ extends Node
 class_name Game
 
 
+@onready var rare_slot_machine_button : Button = $RareSlotMachineButton
+@onready var rare_slot_machine : ColorRect = $RareSlotMachine
+
+
 var money : int = 0:
 	set(new_money):
 		money = new_money
@@ -15,3 +19,7 @@ var spins : int = 10:
 @onready var money_label : Label = $MoneyLabel
 @onready var spins_label : Label = $SpinsLabel
 @onready var message_label : Label = $MessageLabel
+
+
+func _on_rare_slot_machine_button_pressed() -> void:
+	rare_slot_machine.show()

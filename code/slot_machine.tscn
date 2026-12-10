@@ -8,13 +8,7 @@
 
 [node name="SlotMachine" type="Control" unique_id=1273926086]
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = -288.0
-offset_bottom = -192.0
-grow_horizontal = 2
-grow_vertical = 2
+anchors_preset = 0
 script = ExtResource("1_6t2y1")
 symbol_textures = Array[Texture2D]([ExtResource("2_ogqty"), ExtResource("3_h0ost"), ExtResource("4_h0ost")])
 

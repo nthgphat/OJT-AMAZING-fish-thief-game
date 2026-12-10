@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://nd3rtij4q304"]
+
+[ext_resource type="Texture2D" uid="uid://dhbicyg5a806a" path="res://resources/rare_slot_machine.png" id="1_4mmn3"]
+[ext_resource type="Script" uid="uid://yw3kqdnnew12" path="res://code/rare_slot_machine.gd" id="1_l3cvb"]
+[ext_resource type="Texture2D" uid="uid://5kvj60mqqhq6" path="res://resources/fish.png" id="2_ewstg"]
+[ext_resource type="Texture2D" uid="uid://b3146c11dpugl" path="res://resources/decoration.png" id="3_yk87b"]
+
+[node name="RareSlotMachine" type="ColorRect" unique_id=1585510115]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.49803922)
+script = ExtResource("1_l3cvb")
+symbol_textures = Array[Texture2D]([ExtResource("2_ewstg"), ExtResource("3_yk87b")])
+
+[node name="Panel" type="Panel" parent="." unique_id=1907778633]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -80.0
+offset_right = 160.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SlotBox" type="TextureRect" parent="Panel" unique_id=1926858434]
+layout_mode = 0
+offset_left = 128.0
+offset_top = 16.0
+offset_right = 192.0
+offset_bottom = 88.0
+texture = ExtResource("1_4mmn3")
+
+[node name="Item" type="TextureRect" parent="Panel/SlotBox" unique_id=496342658]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 16.0
+offset_right = 60.0
+offset_bottom = 68.0
+stretch_mode = 3
+
+[node name="SpinButton" type="Button" parent="Panel" unique_id=1857491325]
+layout_mode = 0
+offset_left = 128.0
+offset_top = 120.0
+offset_right = 192.0
+offset_bottom = 145.0
+text = "Spin"
+
+[connection signal="pressed" from="Panel/SpinButton" to="." method="_on_spin_button_pressed"]

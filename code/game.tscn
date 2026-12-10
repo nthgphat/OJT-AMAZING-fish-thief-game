@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b3wg47ausos6w" path="res://code/game.gd" id="1_m8o8d"]
 [ext_resource type="PackedScene" uid="uid://dvv2yto3ct33j" path="res://code/fish_tank.tscn" id="2_nutpg"]
+[ext_resource type="PackedScene" uid="uid://nd3rtij4q304" path="res://code/rare_slot_machine.tscn" id="4_m8o8d"]
 [ext_resource type="PackedScene" uid="uid://bxufnnndkohgw" path="res://code/slot_machine.tscn" id="4_xtx6x"]
 
 [node name="Game" type="Node" unique_id=1048814231 groups=["Game"]]
@@ -18,14 +19,10 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Spins: 10"
 
 [node name="MoneyLabel" type="Label" parent="." unique_id=880587696]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -496.0
+offset_left = 16.0
 offset_top = 40.0
-offset_right = -328.0
+offset_right = 168.0
 offset_bottom = 57.0
-grow_horizontal = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Money: 0"
 
@@ -45,3 +42,16 @@ offset_left = -112.0
 offset_top = -64.0
 offset_right = -112.0
 offset_bottom = -64.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RareSlotMachineButton" type="Button" parent="." unique_id=1470562452]
+offset_left = 16.0
+offset_top = 215.0
+offset_right = 184.0
+offset_bottom = 240.0
+text = "Rare slot available!"
+
+[node name="RareSlotMachine" parent="." unique_id=586022798 instance=ExtResource("4_m8o8d")]
+
+[connection signal="pressed" from="RareSlotMachineButton" to="." method="_on_rare_slot_machine_button_pressed"]
