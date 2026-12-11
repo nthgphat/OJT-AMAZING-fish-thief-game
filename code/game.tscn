@@ -16,7 +16,7 @@ offset_top = 16.0
 offset_right = 184.0
 offset_bottom = 33.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "Spins: 10"
+text = "Lượt quay: 10"
 
 [node name="MoneyLabel" type="Label" parent="." unique_id=880587696]
 offset_left = 16.0
@@ -24,7 +24,7 @@ offset_top = 40.0
 offset_right = 168.0
 offset_bottom = 57.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "Money: 0"
+text = "Tiền: 0"
 
 [node name="MessageLabel" type="Label" parent="." unique_id=583293143]
 offset_left = 200.0
@@ -51,6 +51,21 @@ offset_top = 215.0
 offset_right = 184.0
 offset_bottom = 240.0
 text = "Rare slot available!"
+
+[node name="AttacksLabel" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 64.0
+offset_right = 168.0
+offset_bottom = 81.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Tấn công: 3"
+
+[node name="StealButton" type="Button" parent="."]
+offset_left = 344.0
+offset_top = 215.0
+offset_right = 496.0
+offset_bottom = 240.0
+text = "Đi trộm"
 
 [node name="RareSlotMachine" parent="." unique_id=586022798 instance=ExtResource("4_m8o8d")]
 

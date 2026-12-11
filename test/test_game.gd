@@ -1,0 +1,241 @@
+extends GutTest
+## Game chính: dữ liệu người chơi, lưu/đọc, cá, đi trộm. Dùng file lưu riêng, không đụng bản lưu thật.
+
+const TEST_SAVE := "user://test_game_save.json"
+const GAME_SCENE := "res://code/game.tscn"
+
+
+func before_each() -> void:
+	_delete_save()
+
+
+func after_each() -> void:
+	_delete_save()
+
+
+func _delete_save() -> void:
+	if FileAccess.file_exists(TEST_SAVE):
+		DirAccess.remove_absolute(TEST_SAVE)
+
+
+func _make_game() -> Game:
+	var g: Game = load(GAME_SCENE).instantiate()
+	g.save_path = TEST_SAVE
+	add_child_autofree(g)
+	await wait_frames(2)
+	return g
+
+
+func _fish_node_count(g: Game) -> int:
+	return g.fishes.get_children().filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion()).size()
+
+
+# --- Người chơi mới ---
+
+func test_nguoi_choi_moi_co_gia_tri_khoi_dau() -> void:
+	var g := await _make_game()
+	assert_eq(g.money, 0)
+	assert_eq(g.spins, 10)
+	assert_eq(g.attacks, GameConfig.STARTING_ATTACKS)
+	assert_eq(g.user.tank.fishes.size(), 1, "1 cá khởi đầu")
+	assert_eq(_fish_node_count(g), 1, "cá đặt sẵn trong cảnh phải được thay, không nhân đôi")
+
+
+func test_nhan_hien_chu_tieng_viet() -> void:
+	var g := await _make_game()
+	assert_eq(g.money_label.text, "Tiền: 0")
+	assert_eq(g.spins_label.text, "Lượt quay: 10")
+	assert_eq(g.attacks_label.text, "Tấn công: 3")
+
+
+func test_doi_tien_va_luot_cap_nhat_du_lieu_va_nhan() -> void:
+	var g := await _make_game()
+	g.money += 100
+	g.spins -= 1
+	assert_eq(g.user.money, 100)
+	assert_eq(g.user.spins, 9)
+	assert_eq(g.money_label.text, "Tiền: 100")
+	assert_eq(g.spins_label.text, "Lượt quay: 9")
+
+
+# --- Cá ---
+
+func test_them_ca_co_du_lieu_va_nut() -> void:
+	var g := await _make_game()
+	var d := g.add_fish("blade")
+	assert_eq(g.user.tank.fishes.size(), 2)
+	assert_eq(_fish_node_count(g), 2)
+	var node: Fish = g._fish_nodes[d.id]
+	assert_eq(node.data, d)
+	assert_eq(node.sprite.texture.resource_path, "res://resources/blade_fish.png", "hình theo loài")
+
+
+func test_ca_moi_nam_trong_vung_be() -> void:
+	var g := await _make_game()
+	for i in 30:
+		var d := g.add_fish("koi")
+		assert_true(GameConfig.TANK_SPAWN_AREA.has_point(d.position))
+
+
+func test_ca_slot_la_hang_thap() -> void:
+	var g := await _make_game()
+	for i in 20:
+		assert_eq(SpeciesDb.rarity_of(g.add_random_fish().species_id), GameConfig.SLOT_FISH_RARITY)
+
+
+# --- Lưu và đọc ---
+
+func test_luu_roi_mo_lai_giong_het() -> void:
+	var g := await _make_game()
+	g.money = 77
+	g.spins = 4
+	g.attacks = 1
+	g.add_fish("koi")
+	g.save_now()
+	g.free()
+	await wait_frames(2)
+
+	var g2 := await _make_game()
+	assert_eq(g2.money, 77)
+	assert_eq(g2.spins, 4)
+	assert_eq(g2.attacks, 1)
+	assert_eq(g2.user.tank.fishes.size(), 2)
+	assert_eq(_fish_node_count(g2), 2)
+	var species := g2.user.tank.fishes.map(func(f): return f.species_id)
+	assert_true(species.has("koi"))
+
+
+func test_tu_dong_luu_sau_mot_luc() -> void:
+	var g := await _make_game()
+	g.money = 5
+	await wait_seconds(GameConfig.SAVE_DELAY + 0.5)
+	var saved := SaveStore.load_user(TEST_SAVE)
+	assert_not_null(saved, "phải tự lưu mà không cần gọi tay")
+	assert_eq(saved.money, 5)
+
+
+func test_file_luu_hong_van_vao_game_moi() -> void:
+	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	f.store_string("hong het")
+	f.close()
+	var g := await _make_game()
+	assert_eq(g.money, 0)
+	assert_eq(g.attacks, GameConfig.STARTING_ATTACKS)
+	assert_eq(_fish_node_count(g), 1)
+
+
+func test_luu_vi_tri_ca() -> void:
+	var g := await _make_game()
+	var d := g.add_fish("koi")
+	g._fish_nodes[d.id].position = Vector2(123, 45)
+	g.save_now()
+	var saved := SaveStore.load_user(TEST_SAVE)
+	var found := saved.tank.find_fish(d.id)
+	assert_eq(found.position, Vector2(123, 45))
+
+
+# --- Đi trộm ---
+
+func test_nut_di_trom_mo_man_trom() -> void:
+	var g := await _make_game()
+	g.steal_button.pressed.emit()
+	await wait_frames(2)
+	assert_not_null(g._steal_screen)
+	assert_true(g._steal_screen.is_inside_tree())
+
+
+func test_bam_di_trom_hai_lan_chi_mo_mot_man() -> void:
+	var g := await _make_game()
+	g.open_steal()
+	g.open_steal()
+	await wait_frames(2)
+	var screens := g.get_children().filter(func(n): return n is StealScreen)
+	assert_eq(screens.size(), 1)
+
+
+func test_tron_ca_roi_ve_be_thi_ca_hien_trong_be_va_duoc_luu() -> void:
+	var g := await _make_game()
+	g.open_steal()
+	await wait_frames(2)
+	var scr := g._steal_screen
+	scr.session.forced_roll = 99
+	scr.use_clamp = false
+	scr.spin_button.pressed.emit()
+	await wait_frames(2)
+
+	var stolen := scr.session.user.tank.fishes.size() - 1
+	assert_gt(stolen, 0, "bể ma có cá thường nên phải trộm được")
+	assert_eq(g.attacks, GameConfig.STARTING_ATTACKS - 1)
+	assert_eq(g.attacks_label.text, "Tấn công: %d" % (GameConfig.STARTING_ATTACKS - 1))
+
+	scr.back_pressed.emit()
+	await wait_frames(2)
+	assert_null(g._steal_screen, "đã đóng màn trộm")
+	assert_eq(_fish_node_count(g), 1 + stolen, "cá trộm được hiện trong bể")
+	for d in g.user.tank.fishes:
+		assert_true(GameConfig.TANK_SPAWN_AREA.grow(1).has_point(d.position), "vị trí cá phải nằm trong bể của mình")
+
+	var saved := SaveStore.load_user(TEST_SAVE)
+	assert_not_null(saved, "rời màn trộm phải lưu ngay")
+	assert_eq(saved.tank.fishes.size(), 1 + stolen)
+	assert_eq(saved.attacks, GameConfig.STARTING_ATTACKS - 1)
+
+
+func test_het_luot_tan_cong_khong_trom_duoc() -> void:
+	var g := await _make_game()
+	g.attacks = 0
+	g.open_steal()
+	await wait_frames(2)
+	assert_true(g._steal_screen.spin_button.disabled)
+	g._steal_screen.back_pressed.emit()
+	await wait_frames(2)
+	assert_eq(_fish_node_count(g), 1)
+
+
+func test_moi_lan_vao_trom_la_mot_be_ma_moi() -> void:
+	var g := await _make_game()
+	g.open_steal()
+	var first := g._steal_screen.session.ghost.id
+	g._steal_screen.back_pressed.emit()
+	await wait_frames(2)
+	g.open_steal()
+	assert_ne(g._steal_screen.session.ghost.id, first)
+
+
+# --- Máy slot vẫn chạy như cũ ---
+
+func test_slot_ba_tien_van_cong_100() -> void:
+	var g := await _make_game()
+	var sm := g.get_node("SlotMachine")
+	for b in sm.slotboxes:
+		b.texture = sm.symbol_textures[0]
+	sm._check_result()
+	assert_eq(g.money, 100)
+
+
+func test_slot_ba_luot_van_cong_20() -> void:
+	var g := await _make_game()
+	var sm := g.get_node("SlotMachine")
+	for b in sm.slotboxes:
+		b.texture = sm.symbol_textures[1]
+	sm._check_result()
+	assert_eq(g.spins, 30)
+
+
+func test_slot_ba_ca_cho_ca_co_du_lieu() -> void:
+	var g := await _make_game()
+	var sm := g.get_node("SlotMachine")
+	for b in sm.slotboxes:
+		b.texture = sm.symbol_textures[2]
+	sm._check_result()
+	assert_eq(g.user.tank.fishes.size(), 2)
+	assert_eq(_fish_node_count(g), 2)
+
+
+func test_slot_hiem_ra_ca_cho_ca_co_du_lieu() -> void:
+	var g := await _make_game()
+	var rs := g.rare_slot_machine
+	rs.slotbox.texture = rs.symbol_textures[0]
+	rs._check_result()
+	assert_eq(g.user.tank.fishes.size(), 2)
+	assert_eq(_fish_node_count(g), 2)

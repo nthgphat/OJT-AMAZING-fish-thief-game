@@ -41,9 +41,7 @@ func _check_result() -> void:
 			game.spins += 20
 			game.message_label.text = "+20 spins!"
 		elif t1 == symbol_textures[2]:
-			var f : Fish = fish.instantiate()
-			f.position = Vector2i(96, 96)
-			fishes.add_child(f)
+			game.add_random_fish()
 			game.message_label.text = "You got a fish!"
 	else:
 		var money_gained := 0

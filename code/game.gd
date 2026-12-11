@@ -1,24 +1,180 @@
 extends Node
 class_name Game
 
+## Game chính. Tiền, lượt, cá của người chơi nằm trong `user` (UserData) và được lưu tự động.
+## `money`, `spins` giữ nguyên tên cũ để máy slot dùng như trước.
+
+const FISH_SCENE := preload("res://code/fish/fish.tscn")
+
+## Nơi lưu. Test đổi sang file riêng để không đụng bản lưu thật.
+var save_path: String = SaveStore.DEFAULT_PATH
+
+var user: UserData
+
+var money: int:
+	get:
+		return user.money
+	set(new_money):
+		user.money = new_money
+		refresh_labels()
+		_mark_dirty()
+
+var spins: int:
+	get:
+		return user.spins
+	set(new_spins):
+		user.spins = new_spins
+		refresh_labels()
+		_mark_dirty()
+
+var attacks: int:
+	get:
+		return user.attacks
+	set(new_attacks):
+		user.attacks = new_attacks
+		refresh_labels()
+		_mark_dirty()
 
 @onready var rare_slot_machine_button : Button = $RareSlotMachineButton
 @onready var rare_slot_machine : ColorRect = $RareSlotMachine
-
-
-var money : int = 0:
-	set(new_money):
-		money = new_money
-		money_label.text = "Money: " + str(new_money)
-
-var spins : int = 10:
-	set(new_spins):
-		spins = new_spins
-		spins_label.text = "Spins: " + str(new_spins)
-
 @onready var money_label : Label = $MoneyLabel
 @onready var spins_label : Label = $SpinsLabel
+@onready var attacks_label : Label = $AttacksLabel
 @onready var message_label : Label = $MessageLabel
+@onready var steal_button : Button = $StealButton
+@onready var fishes := get_tree().get_first_node_in_group("Fishes")
+
+var _fish_nodes: Dictionary = {}  # id cá -> nút Fish
+var _steal_screen: StealScreen
+var _dirty := false
+var _save_timer: Timer
+
+
+func _ready() -> void:
+	user = SaveStore.load_user(save_path)
+	if user == null:
+		user = _new_user()
+
+	_save_timer = Timer.new()
+	_save_timer.one_shot = true
+	_save_timer.wait_time = GameConfig.SAVE_DELAY
+	_save_timer.timeout.connect(save_now)
+	add_child(_save_timer)
+
+	# Bỏ cá đặt sẵn trong cảnh, dựng lại cá từ dữ liệu
+	for c in fishes.get_children():
+		fishes.remove_child(c)
+		c.queue_free()
+	_sync_fish_nodes()
+
+	steal_button.pressed.connect(open_steal)
+	refresh_labels()
+
+
+func _new_user() -> UserData:
+	var u := UserData.new()
+	u.attacks = GameConfig.STARTING_ATTACKS
+	var starter := FishData.create(GameConfig.STARTER_SPECIES)
+	starter.position = Vector2(96, 96)
+	u.tank.fishes.append(starter)
+	return u
+
+
+func refresh_labels() -> void:
+	if not is_node_ready():
+		return
+	money_label.text = "Tiền: %d" % user.money
+	spins_label.text = "Lượt quay: %d" % user.spins
+	attacks_label.text = "Tấn công: %d" % user.attacks
+
+
+# --- Cá ---
+
+## Thêm một con cá vào bể người chơi (dữ liệu + nút cá) và trả về dữ liệu của nó.
+func add_fish(species_id: String) -> FishData:
+	var data := FishData.create(species_id)
+	data.position = _random_tank_position()
+	user.tank.fishes.append(data)
+	_sync_fish_nodes()
+	_mark_dirty()
+	return data
+
+
+## Cá cho máy slot. TẠM: loài ngẫu nhiên hạng thấp, chờ Phát và Tai chốt.
+func add_random_fish() -> FishData:
+	return add_fish(SpeciesDb.ids_with_rarity(GameConfig.SLOT_FISH_RARITY).pick_random())
+
+
+func _random_tank_position() -> Vector2:
+	var a := GameConfig.TANK_SPAWN_AREA
+	return Vector2(randf_range(a.position.x, a.end.x), randf_range(a.position.y, a.end.y))
+
+
+## Làm cho nút cá khớp với dữ liệu bể: thiếu thì sinh, thừa thì bỏ.
+func _sync_fish_nodes() -> void:
+	var present := {}
+	for data in user.tank.fishes:
+		present[data.id] = true
+		if _fish_nodes.has(data.id):
+			continue
+		var node: Fish = FISH_SCENE.instantiate()
+		node.data = data
+		node.position = data.position
+		fishes.add_child(node)
+		_fish_nodes[data.id] = node
+	for id in _fish_nodes.keys():
+		if not present.has(id):
+			_fish_nodes[id].queue_free()
+			_fish_nodes.erase(id)
+
+
+# --- Đi trộm ---
+
+func open_steal() -> void:
+	if _steal_screen != null:
+		return
+	_steal_screen = StealScreen.create(StealSession.start(user))
+	_steal_screen.back_pressed.connect(_close_steal)
+	_steal_screen.attack_done.connect(_on_attack_done)
+	add_child(_steal_screen)
+
+
+func _on_attack_done(res: StealResult) -> void:
+	# Cá trộm được mang tọa độ bể ma, đặt lại chỗ trong bể của mình
+	for f in res.stolen:
+		f.position = _random_tank_position()
+	refresh_labels()
+	_mark_dirty()
+
+
+func _close_steal() -> void:
+	_steal_screen.queue_free()
+	_steal_screen = null
+	_sync_fish_nodes()
+	refresh_labels()
+	save_now()
+
+
+# --- Lưu ---
+
+func _mark_dirty() -> void:
+	_dirty = true
+	if _save_timer != null and _save_timer.is_stopped() and _save_timer.is_inside_tree():
+		_save_timer.start()
+
+
+func save_now() -> void:
+	for id in _fish_nodes:
+		var node: Fish = _fish_nodes[id]
+		if is_instance_valid(node):
+			node.data.position = node.position
+	SaveStore.save(user, save_path)
+	_dirty = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _dirty:
+		save_now()
 
 
 func _on_rare_slot_machine_button_pressed() -> void:
