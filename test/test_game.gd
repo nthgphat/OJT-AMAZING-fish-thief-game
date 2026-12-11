@@ -14,8 +14,57 @@ func after_each() -> void:
 
 
 func _delete_save() -> void:
-	if FileAccess.file_exists(TEST_SAVE):
-		DirAccess.remove_absolute(TEST_SAVE)
+	for p in [TEST_SAVE, TEST_SAVE + ".bak"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+
+
+func _write_raw(text: String) -> void:
+	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+
+func _read_raw(path: String) -> String:
+	var f := FileAccess.open(path, FileAccess.READ)
+	var t := f.get_as_text()
+	f.close()
+	return t
+
+
+func test_file_luu_hong_duoc_cat_lai_khong_bi_ghi_de() -> void:
+	_write_raw("{ day khong phai json")
+	var g := await _make_game()
+	g.money += 5
+	g.save_now()
+	assert_true(FileAccess.file_exists(TEST_SAVE + ".bak"), "phải có bản cất .bak")
+	assert_eq(_read_raw(TEST_SAVE + ".bak"), "{ day khong phai json")
+	assert_eq(g.spins, 10, "vào game như người chơi mới")
+	assert_ne(_read_raw(TEST_SAVE), "{ day khong phai json", "file chính là bản lưu mới")
+
+
+func test_file_luu_phien_ban_la_duoc_cat_lai() -> void:
+	var raw := '{"version": 999, "money": 77}'
+	_write_raw(raw)
+	var g := await _make_game()
+	g.save_now()
+	assert_eq(_read_raw(TEST_SAVE + ".bak"), raw)
+	assert_eq(g.money, 0)
+
+
+func test_khong_co_file_luu_khong_tao_bak() -> void:
+	var g := await _make_game()
+	g.save_now()
+	assert_false(FileAccess.file_exists(TEST_SAVE + ".bak"))
+
+
+func test_file_luu_tot_khong_bi_cat() -> void:
+	var g := await _make_game()
+	g.money = 42
+	g.save_now()
+	var g2 := await _make_game()
+	assert_eq(g2.money, 42)
+	assert_false(FileAccess.file_exists(TEST_SAVE + ".bak"))
 
 
 func _make_game() -> Game:

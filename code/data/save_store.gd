@@ -33,3 +33,19 @@ static func load_user(path: String = DEFAULT_PATH) -> UserData:
 		push_warning("File lưu có phiên bản không hỗ trợ: %s" % path)
 		return null
 	return UserData.from_dict(parsed)
+
+
+## Cất file lưu không đọc được sang `<path>.bak` để lần lưu sau không ghi đè mất.
+## Trả về true nếu đã cất. Không có file thì không làm gì.
+static func backup_unreadable(path: String = DEFAULT_PATH) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var bak := path + ".bak"
+	if FileAccess.file_exists(bak):
+		DirAccess.remove_absolute(bak)
+	var err := DirAccess.rename_absolute(path, bak)
+	if err != OK:
+		push_warning("Không cất được file lưu hỏng: %s" % path)
+		return false
+	push_warning("Đã cất file lưu không đọc được sang: %s" % bak)
+	return true

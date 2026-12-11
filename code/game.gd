@@ -53,6 +53,7 @@ var _save_timer: Timer
 func _ready() -> void:
 	user = SaveStore.load_user(save_path)
 	if user == null:
+		SaveStore.backup_unreadable(save_path)  # file hỏng/lạ: cất lại, không để bị ghi đè
 		user = _new_user()
 
 	_save_timer = Timer.new()
