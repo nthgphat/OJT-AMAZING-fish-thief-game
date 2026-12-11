@@ -90,21 +90,53 @@ func test_nguoi_choi_moi_co_gia_tri_khoi_dau() -> void:
 	assert_eq(_fish_node_count(g), 1, "cá đặt sẵn trong cảnh phải được thay, không nhân đôi")
 
 
-func test_nhan_hien_chu_tieng_viet() -> void:
+func test_pill_hien_so_luong() -> void:
 	var g := await _make_game()
-	assert_eq(g.money_label.text, "Tiền: 0")
-	assert_eq(g.spins_label.text, "Lượt quay: 10")
-	assert_eq(g.attacks_label.text, "Tấn công: 3")
+	assert_eq(g.money_pill.value, 0)
+	assert_eq(g.spins_pill.value, 10)
+	assert_eq(g.attacks_pill.value, GameConfig.STARTING_ATTACKS)
+	assert_eq(g.money_pill._value_label.text, "0")
+	assert_eq(g.spins_pill._value_label.text, "10")
+	assert_eq(g.attacks_pill._value_label.text, str(GameConfig.STARTING_ATTACKS))
 
 
-func test_doi_tien_va_luot_cap_nhat_du_lieu_va_nhan() -> void:
+func test_pill_co_hinh_ben_trai() -> void:
+	var g := await _make_game()
+	assert_eq(g.money_pill._icon.texture.resource_path, "res://resources/money.png")
+	assert_eq(g.spins_pill._icon.texture.resource_path, "res://resources/more_slots.png")
+	assert_eq(g.attacks_pill._icon.texture.resource_path, "res://resources/blade_fish.png")
+	for p in [g.money_pill, g.spins_pill, g.attacks_pill]:
+		var icon: TextureRect = p._icon
+		var num: Label = p._value_label
+		assert_true(icon.global_position.x < num.global_position.x, "hình phải nằm bên trái số")
+
+
+func test_ba_pill_nam_o_goc_tren_trai_giua_phai() -> void:
+	var g := await _make_game()
+	await wait_frames(3)
+	var left := Rect2(g.spins_pill.global_position, g.spins_pill.size)
+	var mid := Rect2(g.money_pill.global_position, g.money_pill.size)
+	var right := Rect2(g.attacks_pill.global_position, g.attacks_pill.size)
+	assert_eq(left.position.y, 8.0, "pill lượt quay sát mép trên")
+	assert_eq(left.position.x, 8.0, "pill lượt quay sát mép trái")
+	assert_almost_eq(mid.get_center().x, 256.0, 4.0, "pill tiền ở giữa bề ngang")
+	assert_eq(mid.position.y, 8.0, "pill tiền sát mép trên")
+	assert_eq(512.0 - right.end.x, 8.0, "pill tấn công sát mép phải")
+	assert_eq(right.position.y, 8.0, "pill tấn công sát mép trên")
+	assert_true(left.end.x < mid.position.x, "pill trái không chồng lên pill giữa")
+	assert_true(mid.end.x < right.position.x, "pill giữa không chồng lên pill phải")
+
+
+func test_doi_tien_va_luot_cap_nhat_du_lieu_va_pill() -> void:
 	var g := await _make_game()
 	g.money += 100
 	g.spins -= 1
 	assert_eq(g.user.money, 100)
 	assert_eq(g.user.spins, 9)
-	assert_eq(g.money_label.text, "Tiền: 100")
-	assert_eq(g.spins_label.text, "Lượt quay: 9")
+	assert_eq(g.money_pill.value, 100)
+	assert_eq(g.spins_pill.value, 9)
+	assert_eq(g.money_pill._value_label.text, "100")
+	assert_eq(g.spins_pill._value_label.text, "9")
 
 
 # --- Cá ---
@@ -215,7 +247,7 @@ func test_tron_ca_roi_ve_be_thi_ca_hien_trong_be_va_duoc_luu() -> void:
 	var stolen := scr.session.user.tank.fishes.size() - 1
 	assert_gt(stolen, 0, "bể ma có cá thường nên phải trộm được")
 	assert_eq(g.attacks, GameConfig.STARTING_ATTACKS - 1)
-	assert_eq(g.attacks_label.text, "Tấn công: %d" % (GameConfig.STARTING_ATTACKS - 1))
+	assert_eq(g.attacks_pill.value, GameConfig.STARTING_ATTACKS - 1)
 
 	scr.back_pressed.emit()
 	await wait_frames(2)

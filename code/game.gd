@@ -37,9 +37,9 @@ var attacks: int:
 
 @onready var rare_slot_machine_button : Button = $RareSlotMachineButton
 @onready var rare_slot_machine : ColorRect = $RareSlotMachine
-@onready var money_label : Label = $MoneyLabel
-@onready var spins_label : Label = $SpinsLabel
-@onready var attacks_label : Label = $AttacksLabel
+@onready var money_pill : StatPill = $MoneyPill
+@onready var spins_pill : StatPill = $SpinsPill
+@onready var attacks_pill : StatPill = $AttacksPill
 @onready var message_label : Label = $MessageLabel
 @onready var steal_button : Button = $StealButton
 @onready var fishes := get_tree().get_first_node_in_group("Fishes")
@@ -82,11 +82,11 @@ func _new_user() -> UserData:
 
 
 func refresh_labels() -> void:
-	if not is_node_ready():
+	if money_pill == null:
 		return
-	money_label.text = "Tiền: %d" % user.money
-	spins_label.text = "Lượt quay: %d" % user.spins
-	attacks_label.text = "Tấn công: %d" % user.attacks
+	money_pill.set_value(user.money)
+	spins_pill.set_value(user.spins)
+	attacks_pill.set_value(user.attacks)
 
 
 # --- Cá ---

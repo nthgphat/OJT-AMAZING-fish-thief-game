@@ -4,33 +4,39 @@
 [ext_resource type="PackedScene" uid="uid://dvv2yto3ct33j" path="res://code/fish_tank.tscn" id="2_nutpg"]
 [ext_resource type="PackedScene" uid="uid://nd3rtij4q304" path="res://code/rare_slot_machine.tscn" id="4_m8o8d"]
 [ext_resource type="PackedScene" uid="uid://bxufnnndkohgw" path="res://code/slot_machine.tscn" id="4_xtx6x"]
+[ext_resource type="PackedScene" path="res://code/ui/stat_pill.tscn" id="5_pill"]
+[ext_resource type="Texture2D" uid="uid://bvx1ewa1sajea" path="res://resources/money.png" id="6_icn"]
+[ext_resource type="Texture2D" uid="uid://du1p6mqew5moy" path="res://resources/more_slots.png" id="7_icn"]
+[ext_resource type="Texture2D" uid="uid://ltircflyxjjm" path="res://resources/blade_fish.png" id="8_icn"]
 
 [node name="Game" type="Node" unique_id=1048814231 groups=["Game"]]
 script = ExtResource("1_m8o8d")
 
 [node name="FishTank" parent="." unique_id=172727322 instance=ExtResource("2_nutpg")]
 
-[node name="SpinsLabel" type="Label" parent="." unique_id=1280513709]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 184.0
-offset_bottom = 33.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "Lượt quay: 10"
+[node name="SpinsPill" parent="." unique_id=1280513709 instance=ExtResource("5_pill")]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 8.0
+offset_bottom = 8.0
+icon = ExtResource("7_icn")
 
-[node name="MoneyLabel" type="Label" parent="." unique_id=880587696]
-offset_left = 16.0
-offset_top = 40.0
-offset_right = 168.0
-offset_bottom = 57.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "Tiền: 0"
+[node name="MoneyPill" parent="." unique_id=880587696 instance=ExtResource("5_pill")]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+offset_right = 0.0
+offset_bottom = 8.0
+grow_horizontal = 2
+icon = ExtResource("6_icn")
 
 [node name="MessageLabel" type="Label" parent="." unique_id=583293143]
-offset_left = 200.0
-offset_top = 16.0
-offset_right = 496.0
-offset_bottom = 33.0
+offset_left = 100.0
+offset_top = 44.0
+offset_right = 412.0
+offset_bottom = 61.0
+horizontal_alignment = 1
 
 [node name="SlotMachine" parent="." unique_id=1273926086 instance=ExtResource("4_xtx6x")]
 anchors_preset = 8
@@ -52,15 +58,18 @@ offset_right = 184.0
 offset_bottom = 240.0
 text = "Rare slot available!"
 
-[node name="AttacksLabel" type="Label" parent="."]
-offset_left = 16.0
-offset_top = 64.0
-offset_right = 168.0
-offset_bottom = 81.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "Tấn công: 3"
+[node name="AttacksPill" parent="." unique_id=1231085604 instance=ExtResource("5_pill")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 8.0
+grow_horizontal = 0
+icon = ExtResource("8_icn")
 
-[node name="StealButton" type="Button" parent="."]
+[node name="StealButton" type="Button" parent="." unique_id=956955324]
 offset_left = 344.0
 offset_top = 215.0
 offset_right = 496.0
@@ -68,5 +77,6 @@ offset_bottom = 240.0
 text = "Đi trộm"
 
 [node name="RareSlotMachine" parent="." unique_id=586022798 instance=ExtResource("4_m8o8d")]
+visible = false
 
 [connection signal="pressed" from="RareSlotMachineButton" to="." method="_on_rare_slot_machine_button_pressed"]
