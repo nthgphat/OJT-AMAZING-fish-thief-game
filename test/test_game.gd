@@ -305,7 +305,6 @@ func test_slot_ba_tien_hien_so_cong_canh_pill_tien() -> void:
 	var popup: Rect2 = Rect2(popups[0].global_position, popups[0].size)
 	assert_true(pill.end.x <= popup.position.x, "số cộng nằm bên phải pill tiền")
 	assert_true(popup.position.y >= pill.position.y and popup.end.y <= pill.end.y + 1.0, "số cộng ngang tầm pill tiền")
-	assert_eq(g.message_label.text, "", "phần thưởng không viết lên MessageLabel nữa")
 
 
 func test_slot_ba_luot_hien_so_cong_canh_pill_luot() -> void:
@@ -392,3 +391,78 @@ func test_slot_hiem_ra_ca_cho_ca_co_du_lieu() -> void:
 	rs._check_result()
 	assert_eq(g.user.tank.fishes.size(), 2)
 	assert_eq(_fish_node_count(g), 2)
+
+
+# --- Hộp thông báo khi cá về ---
+
+func _result_popups(g: Game) -> Array:
+	return g.get_children().filter(func(n): return n is ResultPopup and not n.is_queued_for_deletion())
+
+
+func _click(c: Control, pos: Vector2) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = pos
+	c._gui_input(ev)
+
+
+func test_slot_ba_ca_hien_hop_co_hinh_va_chu() -> void:
+	var g := await _make_game()
+	var sm := g.get_node("SlotMachine")
+	for b in sm.slotboxes:
+		b.texture = sm.symbol_textures[2]
+	sm._check_result()
+	await wait_frames(2)
+
+	var popups := _result_popups(g)
+	assert_eq(popups.size(), 1, "có đúng một hộp thông báo")
+	var popup: ResultPopup = popups[0]
+	assert_eq(popup.message_label.text, "You got a fish!")
+	assert_true(popup._icon.visible, "hộp cá phải có hình")
+	assert_eq(popup._icon.texture.resource_path, "res://resources/fish.png")
+	assert_gt(popup.panel.size.x, 60.0, "hộp phải co giãn theo nội dung")
+	var screen := Rect2(Vector2.ZERO, g.get_viewport().get_visible_rect().size)
+	assert_true(screen.encloses(popup.panel.get_global_rect()), "hộp phải nằm trong màn hình")
+
+
+func test_slot_hiem_ra_ca_cung_hien_hop_ca() -> void:
+	var g := await _make_game()
+	var rs := g.rare_slot_machine
+	rs.slotbox.texture = rs.symbol_textures[0]
+	rs._check_result()
+	await wait_frames(2)
+	assert_eq(_result_popups(g).size(), 1)
+	assert_eq(_result_popups(g)[0].message_label.text, "You got a fish!")
+
+
+func test_het_luot_quay_hien_hop_thong_bao_khong_hinh() -> void:
+	var g := await _make_game()
+	g.spins = 0
+	g.get_node("SlotMachine").spin_button.pressed.emit()
+	await wait_frames(2)
+	var popups := _result_popups(g)
+	assert_eq(popups.size(), 1)
+	assert_eq(popups[0].message_label.text, "You are out of spins!")
+	assert_false(popups[0]._icon.visible, "thông báo thường không có hình")
+
+
+func test_bam_ngoai_hop_thi_dong() -> void:
+	var g := await _make_game()
+	g.show_fish_popup()
+	await wait_frames(2)
+	var popup: ResultPopup = _result_popups(g)[0]
+	_click(popup, Vector2(2, 2))
+	assert_true(popup.is_queued_for_deletion(), "bấm ra ngoài phải đóng hộp")
+	await wait_frames(2)
+	assert_true(_result_popups(g).is_empty())
+	assert_null(g._popup)
+
+
+func test_bam_trong_hop_khong_dong() -> void:
+	var g := await _make_game()
+	g.show_fish_popup()
+	await wait_frames(2)
+	var popup: ResultPopup = _result_popups(g)[0]
+	_click(popup, popup.panel.get_global_rect().get_center())
+	assert_false(popup.is_queued_for_deletion(), "bấm trong hộp không được đóng")

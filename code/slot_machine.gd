@@ -12,7 +12,7 @@ extends Control
 
 func _on_spin_button_pressed() -> void:
 	if game.spins == 0:
-		game.message_label.text = "You are out of spins!"
+		game.show_popup("You are out of spins!")
 		return
 	
 	game.spins -= 1
@@ -29,7 +29,6 @@ func _on_spin_button_pressed() -> void:
 
 
 func _check_result() -> void:
-	game.message_label.text = ""  # Phần thưởng hiện cạnh pill, không viết lên đây nữa
 	var t1 = slotboxes[0].texture
 	var t2 = slotboxes[1].texture
 	var t3 = slotboxes[2].texture
@@ -43,7 +42,7 @@ func _check_result() -> void:
 			game.show_gain(game.spins_pill, 20)
 		elif t1 == symbol_textures[2]:
 			game.add_random_fish()
-			game.message_label.text = "You got a fish!"
+			game.show_fish_popup()
 	else:
 		var money_gained := 0
 		var spins_gained := 0

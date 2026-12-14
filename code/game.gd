@@ -5,6 +5,8 @@ class_name Game
 ## `money`, `spins` giữ nguyên tên cũ để máy slot dùng như trước.
 
 const FISH_SCENE := preload("res://code/fish/fish.tscn")
+const FISH_ICON := preload("res://resources/fish.png")
+const DECOR_ICON := preload("res://resources/decoration.png")
 
 ## Nơi lưu. Test đổi sang file riêng để không đụng bản lưu thật.
 var save_path: String = SaveStore.DEFAULT_PATH
@@ -40,12 +42,12 @@ var attacks: int:
 @onready var money_pill : StatPill = $MoneyPill
 @onready var spins_pill : StatPill = $SpinsPill
 @onready var attacks_pill : StatPill = $AttacksPill
-@onready var message_label : Label = $MessageLabel
 @onready var steal_button : Button = $StealButton
 @onready var fishes := get_tree().get_first_node_in_group("Fishes")
 
 var _fish_nodes: Dictionary = {}  # id cá -> nút Fish
 var _steal_screen: StealScreen
+var _popup: ResultPopup
 var _dirty := false
 var _save_timer: Timer
 
@@ -124,6 +126,30 @@ func show_gain(pill: StatPill, amount: int) -> void:
 	fade.tween_property(gain, "position:y", start_y - 6.0, GameConfig.GAIN_FADE_TIME)
 	fade.set_parallel(false)
 	fade.tween_callback(gain.queue_free)
+
+
+## Hộp thông báo giữa màn hình (mỗi lúc một cái). Bấm ra ngoài hộp để đóng.
+func show_popup(text: String, icon: Texture2D = null) -> ResultPopup:
+	if _popup != null and is_instance_valid(_popup):
+		return _popup
+	_popup = ResultPopup.create(text, icon)
+	_popup.closed.connect(_on_popup_closed)
+	add_child(_popup)
+	return _popup
+
+
+## Cá nhận được từ máy slot: hộp có hình con cá.
+func show_fish_popup() -> ResultPopup:
+	return show_popup("You got a fish!", FISH_ICON)
+
+
+## Đồ trang trí nhận được từ máy slot hiếm.
+func show_decor_popup() -> ResultPopup:
+	return show_popup("You got a decoration!", DECOR_ICON)
+
+
+func _on_popup_closed() -> void:
+	_popup = null
 
 
 # --- Cá ---

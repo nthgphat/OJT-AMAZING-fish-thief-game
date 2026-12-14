@@ -31,9 +31,9 @@ func _on_spin_button_pressed() -> void:
 func _check_result() -> void:
 	if slotbox.texture == symbol_textures[0]:
 		game.add_random_fish()
-		game.message_label.text = "You got a fish!"
+		game.show_fish_popup()
 	elif slotbox.texture == symbol_textures[1]:
-		game.message_label.text = "You got a decoration!"
+		game.show_decor_popup()
 
 
 # Spin animation

@@ -20,7 +20,7 @@ func test_chu_tren_man_tron_deu_co_trong_font() -> void:
 	var texts := ["Về bể", "BỂ MA · cấp 12", "Tấn công: 3", "QUAY BẮT CÁ (tốn 1 lượt)", "Cá thấy được: 9 bóng · Đồ trang trí: 2",
 		"Chưa đủ lượt tấn công!", "Đã hết lượt tấn công!", "KHÓA", "+1 lượt (thử)", "Bể ma mới (thử)", "Có kẹp (thử)",
 		"Bể này không còn cá để trộm!", "Quay ra 3 con, lần này không trộm được con nào.", "Trộm được 2 con: Cá tép, Cá vàng, Cá koi, Cá thần tiên, Cá lưỡi dao.",
-		"2 con cá trơn tuột mất.", "Kẹp chỉ giữ được 1 con."]
+		"2 con cá trơn tuột mất.", "Kẹp chỉ giữ được 1 con.", "You got a fish!", "You are out of spins!", "You got a decoration!"]
 	for t in texts:
 		for ch in t:
 			assert_true(font.has_char(ch.unicode_at(0)), "thiếu ký tự '%s' trong '%s'" % [ch, t])
