@@ -9,6 +9,11 @@ const STARTING_ATTACKS := 3
 const STARTER_SPECIES := "minnow"
 const SLOT_FISH_RARITY := 1
 
+## Số "+N" cạnh pill khi máy slot trả thưởng: giữ vài giây rồi mờ dần.
+const GAIN_HOLD_TIME := 1.5
+const GAIN_FADE_TIME := 0.5
+const GAIN_COLOR := Color(0.55, 1.0, 0.55)
+
 ## Lưu sau chừng này giây kể từ lần thay đổi gần nhất (web đóng tab không báo trước).
 const SAVE_DELAY := 1.0
 

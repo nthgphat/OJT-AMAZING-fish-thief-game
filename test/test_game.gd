@@ -285,6 +285,78 @@ func test_moi_lan_vao_trom_la_mot_be_ma_moi() -> void:
 
 # --- Máy slot vẫn chạy như cũ ---
 
+func _gain_popups(g: Game) -> Array:
+	return g.get_children().filter(func(n): return n is Label and n.has_meta("gain_popup") and not n.is_queued_for_deletion())
+
+
+func test_slot_ba_tien_hien_so_cong_canh_pill_tien() -> void:
+	var g := await _make_game()
+	await wait_frames(2)
+	var sm := g.get_node("SlotMachine")
+	for b in sm.slotboxes:
+		b.texture = sm.symbol_textures[0]
+	sm._check_result()
+	await wait_frames(2)
+
+	var popups := _gain_popups(g)
+	assert_eq(popups.size(), 1, "một số cộng cho tiền")
+	assert_eq(popups[0].text, "+100")
+	var pill := Rect2(g.money_pill.global_position, g.money_pill.size)
+	var popup: Rect2 = Rect2(popups[0].global_position, popups[0].size)
+	assert_true(pill.end.x <= popup.position.x, "số cộng nằm bên phải pill tiền")
+	assert_true(popup.position.y >= pill.position.y and popup.end.y <= pill.end.y + 1.0, "số cộng ngang tầm pill tiền")
+	assert_eq(g.message_label.text, "", "phần thưởng không viết lên MessageLabel nữa")
+
+
+func test_slot_ba_luot_hien_so_cong_canh_pill_luot() -> void:
+	var g := await _make_game()
+	await wait_frames(2)
+	var sm := g.get_node("SlotMachine")
+	for b in sm.slotboxes:
+		b.texture = sm.symbol_textures[1]
+	sm._check_result()
+	await wait_frames(2)
+
+	var popups := _gain_popups(g)
+	assert_eq(popups.size(), 1, "một số cộng cho lượt")
+	assert_eq(popups[0].text, "+20")
+	var pill := Rect2(g.spins_pill.global_position, g.spins_pill.size)
+	assert_true(pill.end.x <= popups[0].global_position.x, "số cộng nằm bên phải pill lượt")
+
+
+func test_slot_khong_trung_hien_hai_so_cong_dung_pill() -> void:
+	var g := await _make_game()
+	await wait_frames(2)
+	var sm := g.get_node("SlotMachine")
+	sm.slotboxes[0].texture = sm.symbol_textures[0]
+	sm.slotboxes[1].texture = sm.symbol_textures[1]
+	sm.slotboxes[2].texture = sm.symbol_textures[0]
+	sm._check_result()
+	await wait_frames(2)
+
+	var popups := _gain_popups(g)
+	assert_eq(popups.size(), 2, "mỗi loại phần thưởng một số cộng")
+	var by_text := {}
+	for p in popups:
+		by_text[p.text] = p
+	assert_true(by_text.has("+20"), "2 biểu tượng tiền được +20")
+	assert_true(by_text.has("+1"), "1 biểu tượng lượt được +1")
+	assert_true(g.money_pill.global_position.x + g.money_pill.size.x <= by_text["+20"].global_position.x, "+20 cạnh pill tiền")
+	assert_true(g.spins_pill.global_position.x + g.spins_pill.size.x <= by_text["+1"].global_position.x, "+1 cạnh pill lượt")
+
+
+func test_so_cong_tu_bien_mat_sau_vai_giay() -> void:
+	var g := await _make_game()
+	var sm := g.get_node("SlotMachine")
+	for b in sm.slotboxes:
+		b.texture = sm.symbol_textures[0]
+	sm._check_result()
+	assert_eq(_gain_popups(g).size(), 1)
+	await wait_seconds(GameConfig.GAIN_HOLD_TIME + GameConfig.GAIN_FADE_TIME + 0.4)
+	await wait_frames(2)
+	assert_eq(_gain_popups(g).size(), 0, "số cộng phải tự biến mất")
+
+
 func test_slot_ba_tien_van_cong_100() -> void:
 	var g := await _make_game()
 	var sm := g.get_node("SlotMachine")

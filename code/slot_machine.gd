@@ -29,6 +29,7 @@ func _on_spin_button_pressed() -> void:
 
 
 func _check_result() -> void:
+	game.message_label.text = ""  # Phần thưởng hiện cạnh pill, không viết lên đây nữa
 	var t1 = slotboxes[0].texture
 	var t2 = slotboxes[1].texture
 	var t3 = slotboxes[2].texture
@@ -36,10 +37,10 @@ func _check_result() -> void:
 	if t1 == t2 && t2 == t3:
 		if t1 == symbol_textures[0]:
 			game.money += 100
-			game.message_label.text = "+100 coins!"
+			game.show_gain(game.money_pill, 100)
 		elif t1 == symbol_textures[1]:
 			game.spins += 20
-			game.message_label.text = "+20 spins!"
+			game.show_gain(game.spins_pill, 20)
 		elif t1 == symbol_textures[2]:
 			game.add_random_fish()
 			game.message_label.text = "You got a fish!"
@@ -52,10 +53,10 @@ func _check_result() -> void:
 			elif slotboxes[i].texture == symbol_textures[1]:
 				spins_gained += 1
 		
-		print(game.money, " ", game.spins)
 		game.money += money_gained
 		game.spins += spins_gained
-		game.message_label.text = "+%d money, +%d spins" % [money_gained, spins_gained]
+		game.show_gain(game.money_pill, money_gained)
+		game.show_gain(game.spins_pill, spins_gained)
 
 
 # Spin animation

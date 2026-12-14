@@ -89,6 +89,43 @@ func refresh_labels() -> void:
 	attacks_pill.set_value(user.attacks)
 
 
+## Hiện "+N" cạnh pill (tiền/lượt) vài giây rồi mờ dần, thay cho chữ trên MessageLabel.
+func show_gain(pill: StatPill, amount: int) -> void:
+	if pill == null or amount <= 0:
+		return
+	var gain := Label.new()
+	gain.name = "GainPopup"
+	gain.set_meta("gain_popup", true)
+	gain.text = "+%d" % amount
+	gain.add_theme_color_override("font_color", GameConfig.GAIN_COLOR)
+	gain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gain.visible = false
+	add_child(gain)
+
+	# Chờ pill co giãn theo số mới rồi mới đặt số cộng cho khỏi chồng lên pill.
+	await get_tree().process_frame
+	if not is_instance_valid(gain) or not is_instance_valid(pill):
+		return
+	gain.show()
+
+	# Đặt cạnh pill, ưu tiên bên phải; tràn màn hình thì chuyển sang trái.
+	var size := gain.get_combined_minimum_size()
+	var screen_width := get_viewport().get_visible_rect().size.x
+	var x := pill.global_position.x + pill.size.x + 4.0
+	if x + size.x > screen_width - 4.0:
+		x = pill.global_position.x - size.x - 4.0
+	var start_y := pill.global_position.y + (pill.size.y - size.y) * 0.5
+	gain.position = Vector2(x, start_y)
+
+	var fade := create_tween()
+	fade.tween_interval(GameConfig.GAIN_HOLD_TIME)
+	fade.set_parallel(true)
+	fade.tween_property(gain, "modulate:a", 0.0, GameConfig.GAIN_FADE_TIME)
+	fade.tween_property(gain, "position:y", start_y - 6.0, GameConfig.GAIN_FADE_TIME)
+	fade.set_parallel(false)
+	fade.tween_callback(gain.queue_free)
+
+
 # --- Cá ---
 
 ## Thêm một con cá vào bể người chơi (dữ liệu + nút cá) và trả về dữ liệu của nó.
