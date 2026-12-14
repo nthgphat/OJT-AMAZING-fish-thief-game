@@ -63,11 +63,18 @@ grow_horizontal = 0
 icon = ExtResource("8_icn")
 
 [node name="StealButton" type="Button" parent="." unique_id=956955324]
-offset_left = 344.0
+offset_left = 304.0
 offset_top = 215.0
-offset_right = 496.0
+offset_right = 392.0
 offset_bottom = 240.0
 text = "Đi trộm"
+
+[node name="ShopButton" type="Button" parent="." unique_id=1963711203]
+offset_left = 408.0
+offset_top = 215.0
+offset_right = 504.0
+offset_bottom = 240.0
+text = "Shop"
 
 [node name="RareSlotMachine" parent="." unique_id=586022798 instance=ExtResource("4_m8o8d")]
 visible = false

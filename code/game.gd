@@ -43,10 +43,12 @@ var attacks: int:
 @onready var spins_pill : StatPill = $SpinsPill
 @onready var attacks_pill : StatPill = $AttacksPill
 @onready var steal_button : Button = $StealButton
+@onready var shop_button : Button = $ShopButton
 @onready var fishes := get_tree().get_first_node_in_group("Fishes")
 
 var _fish_nodes: Dictionary = {}  # id cá -> nút Fish
 var _steal_screen: StealScreen
+var _shop_popup: ShopPopup
 var _popup: ResultPopup
 var _dirty := false
 var _save_timer: Timer
@@ -71,6 +73,7 @@ func _ready() -> void:
 	_sync_fish_nodes()
 
 	steal_button.pressed.connect(open_steal)
+	shop_button.pressed.connect(open_shop)
 	refresh_labels()
 
 
@@ -217,6 +220,20 @@ func _close_steal() -> void:
 	_sync_fish_nodes()
 	refresh_labels()
 	save_now()
+
+
+# --- Cửa hàng ---
+
+func open_shop() -> void:
+	if _shop_popup != null and is_instance_valid(_shop_popup):
+		return
+	_shop_popup = ShopPopup.create(self)
+	_shop_popup.closed.connect(_on_shop_closed)
+	add_child(_shop_popup)
+
+
+func _on_shop_closed() -> void:
+	_shop_popup = null
 
 
 # --- Lưu ---

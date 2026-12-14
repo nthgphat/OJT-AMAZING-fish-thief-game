@@ -19,3 +19,8 @@ const SAVE_DELAY := 1.0
 
 ## Vùng cá xuất hiện trong bể người chơi (theo màn hình 512x256 hiện tại).
 const TANK_SPAWN_AREA := Rect2(40, 40, 430, 170)
+
+## Cửa hàng: vật phẩm và giá.
+const SHOP_SPINS_AMOUNT := 10
+const SHOP_SPINS_PRICE := 100
+const SHOP_FISH_PRICE := 100
