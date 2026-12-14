@@ -24,3 +24,7 @@ const TANK_SPAWN_AREA := Rect2(40, 40, 430, 170)
 const SHOP_SPINS_AMOUNT := 10
 const SHOP_SPINS_PRICE := 100
 const SHOP_FISH_PRICE := 100
+
+## Hồi lượt quay: cứ mỗi 5 phút thêm 1 lượt, tối đa 100.
+const SPIN_REGEN_INTERVAL := 300
+const SPIN_REGEN_CAP := 100

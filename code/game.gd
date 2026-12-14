@@ -28,6 +28,11 @@ var spins: int:
 		user.spins = new_spins
 		refresh_labels()
 		_mark_dirty()
+		if _regen_timer != null:
+			if new_spins < GameConfig.SPIN_REGEN_CAP and _regen_timer.is_stopped():
+				_regen_timer.start()
+			elif new_spins >= GameConfig.SPIN_REGEN_CAP and not _regen_timer.is_stopped():
+				_regen_timer.stop()
 
 var attacks: int:
 	get:
@@ -49,9 +54,11 @@ var attacks: int:
 var _fish_nodes: Dictionary = {}  # id cá -> nút Fish
 var _steal_screen: StealScreen
 var _shop_popup: ShopPopup
+var _spin_timer_popup: SpinRegenPopup
 var _popup: ResultPopup
 var _dirty := false
 var _save_timer: Timer
+var _regen_timer: Timer
 
 
 func _ready() -> void:
@@ -66,6 +73,14 @@ func _ready() -> void:
 	_save_timer.timeout.connect(save_now)
 	add_child(_save_timer)
 
+	# Timer của engine chạy giống nhau trên mọi nền tảng; hết giờ thì cộng 1 lượt.
+	_regen_timer = Timer.new()
+	_regen_timer.name = "SpinRegenTimer"
+	_regen_timer.wait_time = GameConfig.SPIN_REGEN_INTERVAL
+	_regen_timer.one_shot = false
+	_regen_timer.timeout.connect(_on_regen_timer_timeout)
+	add_child(_regen_timer)
+
 	# Bỏ cá đặt sẵn trong cảnh, dựng lại cá từ dữ liệu
 	for c in fishes.get_children():
 		fishes.remove_child(c)
@@ -74,7 +89,17 @@ func _ready() -> void:
 
 	steal_button.pressed.connect(open_steal)
 	shop_button.pressed.connect(open_shop)
+	spins_pill.clicked.connect(open_spin_timer)
+	if user.spins < GameConfig.SPIN_REGEN_CAP:
+		_regen_timer.start()
 	refresh_labels()
+
+
+func _on_regen_timer_timeout() -> void:
+	if user == null or user.spins >= GameConfig.SPIN_REGEN_CAP:
+		_regen_timer.stop()
+		return
+	spins += 1
 
 
 func _new_user() -> UserData:
@@ -84,6 +109,14 @@ func _new_user() -> UserData:
 	starter.position = Vector2(96, 96)
 	u.tank.fishes.append(starter)
 	return u
+
+
+func spin_regen_seconds_left() -> int:
+	if user == null or _regen_timer == null:
+		return 0
+	if user.spins >= GameConfig.SPIN_REGEN_CAP or _regen_timer.is_stopped():
+		return 0
+	return ceili(_regen_timer.time_left)
 
 
 func refresh_labels() -> void:
@@ -234,6 +267,20 @@ func open_shop() -> void:
 
 func _on_shop_closed() -> void:
 	_shop_popup = null
+
+
+# --- Hẹn giờ hồi lượt quay ---
+
+func open_spin_timer() -> void:
+	if _spin_timer_popup != null and is_instance_valid(_spin_timer_popup):
+		return
+	_spin_timer_popup = SpinRegenPopup.create(self)
+	_spin_timer_popup.closed.connect(_on_spin_timer_closed)
+	add_child(_spin_timer_popup)
+
+
+func _on_spin_timer_closed() -> void:
+	_spin_timer_popup = null
 
 
 # --- Lưu ---

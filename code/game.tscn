@@ -20,6 +20,7 @@ offset_top = 8.0
 offset_right = 8.0
 offset_bottom = 8.0
 icon = ExtResource("7_icn")
+clickable = true
 
 [node name="MoneyPill" parent="." unique_id=880587696 instance=ExtResource("5_pill")]
 anchors_preset = 5
