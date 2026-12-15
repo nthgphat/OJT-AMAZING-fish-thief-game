@@ -5,6 +5,7 @@ extends RefCounted
 var id: String = ""
 var decor_type_id: String = ""
 var cell: Vector2i = Vector2i.ZERO  # Ô trong bể. Nhóm chưa chốt ô ghép hay tự do.
+var position: Vector2 = Vector2.ZERO  # Vị trí trong bể người chơi
 
 
 static func create(p_decor_type_id: String) -> DecorData:
@@ -19,6 +20,7 @@ func to_dict() -> Dictionary:
 		"id": id,
 		"decor_type_id": decor_type_id,
 		"cell": [cell.x, cell.y],
+		"position": [position.x, position.y],
 	}
 
 
@@ -28,4 +30,6 @@ static func from_dict(d: Dictionary) -> DecorData:
 	r.decor_type_id = str(d.get("decor_type_id", ""))
 	var c: Array = d.get("cell", [0, 0])
 	r.cell = Vector2i(int(c[0]), int(c[1]))
+	var pos: Array = d.get("position", [0, 0])
+	r.position = Vector2(float(pos[0]), float(pos[1]))
 	return r

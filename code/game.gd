@@ -5,6 +5,7 @@ class_name Game
 ## `money`, `spins` giữ nguyên tên cũ để máy slot dùng như trước.
 
 const FISH_SCENE := preload("res://code/fish/fish.tscn")
+const DECOR_SCENE := preload("res://code/fish/decor.tscn")
 const FISH_ICON := preload("res://resources/fish.png")
 const DECOR_ICON := preload("res://resources/decoration.png")
 
@@ -51,8 +52,10 @@ var attacks: int:
 @onready var inventory_button : Button = $InventoryButton
 @onready var shop_button : Button = $ShopButton
 @onready var fishes := get_tree().get_first_node_in_group("Fishes")
+@onready var decorations := get_tree().get_first_node_in_group("Decorations")
 
 var _fish_nodes: Dictionary = {}  # id cá -> nút Fish
+var _decor_nodes: Dictionary = {}  # id đồ trang trí -> nút Decor
 var _steal_screen: StealScreen
 var _inventory_popup: InventoryPopup
 var _shop_popup: ShopPopup
@@ -88,6 +91,7 @@ func _ready() -> void:
 		fishes.remove_child(c)
 		c.queue_free()
 	_sync_fish_nodes()
+	_sync_decor_nodes()
 
 	steal_button.pressed.connect(open_steal)
 	inventory_button.pressed.connect(open_inventory)
@@ -208,6 +212,25 @@ func add_random_fish() -> FishData:
 	return add_fish(SpeciesDb.ids_with_rarity(GameConfig.SLOT_FISH_RARITY).pick_random())
 
 
+## Thêm một món đồ trang trí vào bể người chơi (dữ liệu + vật lý rơi xuống đáy).
+func add_decor(decor_type_id: String) -> DecorData:
+	var data := DecorData.create(decor_type_id)
+	data.position = _random_decor_spawn_position()
+	user.tank.decors.append(data)
+	_sync_decor_nodes()
+	_mark_dirty()
+	return data
+
+
+func add_random_decor() -> DecorData:
+	return add_decor(GhostConfig.DECOR_TYPES.pick_random())
+
+
+func _random_decor_spawn_position() -> Vector2:
+	var a := GameConfig.DECOR_SPAWN_AREA
+	return Vector2(randf_range(a.position.x, a.end.x), randf_range(a.position.y, a.end.y))
+
+
 ## Bán cá trong bể theo loài. Trả về số cá thực sự bán được.
 func sell_fish(species_id: String, quantity: int) -> int:
 	if quantity <= 0:
@@ -222,6 +245,24 @@ func sell_fish(species_id: String, quantity: int) -> int:
 	if removed > 0:
 		money += removed * GameConfig.SELL_FISH_PRICE
 		_sync_fish_nodes()
+		_mark_dirty()
+	return removed
+
+
+## Bán đồ trang trí theo loại. Trả về số món thực sự bán được.
+func sell_decor(decor_type_id: String, quantity: int) -> int:
+	if quantity <= 0:
+		return 0
+	var to_remove: Array[String] = []
+	for d in user.tank.decors:
+		if d.decor_type_id == decor_type_id and to_remove.size() < quantity:
+			to_remove.append(d.id)
+	for id in to_remove:
+		user.tank.remove_decor(id)
+	var removed := to_remove.size()
+	if removed > 0:
+		money += removed * GameConfig.SELL_DECOR_PRICE
+		_sync_decor_nodes()
 		_mark_dirty()
 	return removed
 
@@ -247,6 +288,24 @@ func _sync_fish_nodes() -> void:
 		if not present.has(id):
 			_fish_nodes[id].queue_free()
 			_fish_nodes.erase(id)
+
+
+## Làm cho nút đồ trang trí khớp với dữ liệu bể: thiếu thì sinh, thừa thì bỏ.
+func _sync_decor_nodes() -> void:
+	var present := {}
+	for data in user.tank.decors:
+		present[data.id] = true
+		if _decor_nodes.has(data.id):
+			continue
+		var node: Decor = DECOR_SCENE.instantiate()
+		node.data = data
+		node.position = data.position
+		decorations.add_child(node)
+		_decor_nodes[data.id] = node
+	for id in _decor_nodes.keys():
+		if not present.has(id):
+			_decor_nodes[id].queue_free()
+			_decor_nodes.erase(id)
 
 
 # --- Đi trộm ---
@@ -329,6 +388,10 @@ func _mark_dirty() -> void:
 func save_now() -> void:
 	for id in _fish_nodes:
 		var node: Fish = _fish_nodes[id]
+		if is_instance_valid(node):
+			node.data.position = node.position
+	for id in _decor_nodes:
+		var node: Decor = _decor_nodes[id]
 		if is_instance_valid(node):
 			node.data.position = node.position
 	SaveStore.save(user, save_path)

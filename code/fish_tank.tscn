@@ -68,6 +68,8 @@ shape = SubResource("RectangleShape2D_uxxmh")
 [node name="Fish" parent="Fishes" unique_id=1967619521 instance=ExtResource("2_rdlrr")]
 position = Vector2(96, 96)
 
+[node name="Decorations" type="Node2D" parent="." unique_id=1425873310 groups=["Decorations"]]
+
 [node name="FishTank" type="NinePatchRect" parent="." unique_id=565788493]
 layout_mode = 1
 anchors_preset = 15

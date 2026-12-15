@@ -43,6 +43,9 @@ func _check_result() -> void:
 		elif t1 == symbol_textures[2]:
 			game.add_random_fish()
 			game.show_fish_popup()
+		elif t1 == symbol_textures[3]:
+			game.add_random_decor()
+			game.show_decor_popup()
 	else:
 		var money_gained := 0
 		var spins_gained := 0

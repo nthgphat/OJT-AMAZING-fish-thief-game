@@ -35,6 +35,14 @@ func remove_fish(fish_id: String) -> bool:
 	return false
 
 
+func remove_decor(decor_id: String) -> bool:
+	for i in decors.size():
+		if decors[i].id == decor_id:
+			decors.remove_at(i)
+			return true
+	return false
+
+
 func to_dict() -> Dictionary:
 	var fish_list: Array = []
 	for f in fishes:

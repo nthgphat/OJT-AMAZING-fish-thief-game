@@ -29,5 +29,9 @@ const SHOP_FISH_PRICE := 100
 const SPIN_REGEN_INTERVAL := 300
 const SPIN_REGEN_CAP := 100
 
-## Giá bán một con cá trong kho.
+## Giá bán một con cá / một món đồ trang trí trong kho.
 const SELL_FISH_PRICE := 100
+const SELL_DECOR_PRICE := 100
+
+## Vùng đồ trang trí mới rơi xuống trong bể người chơi (gần mặt nước).
+const DECOR_SPAWN_AREA := Rect2(40, 20, 430, 20)

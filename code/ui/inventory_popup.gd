@@ -150,15 +150,42 @@ func _make_decor_row(decor_type_id: String, count: int) -> HBoxContainer:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 
-	var count_label := Label.new()
-	count_label.name = "Owned"
-	count_label.text = "x%d" % count
-	row.add_child(count_label)
+	var owned_label := Label.new()
+	owned_label.name = "Owned"
+	owned_label.text = "x%d" % count
+	owned_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(owned_label)
+
+	var quantity := SpinBox.new()
+	quantity.name = "Quantity"
+	quantity.min_value = 1
+	quantity.max_value = count
+	quantity.step = 1
+	quantity.value = 1
+	quantity.rounded = true
+	quantity.allow_greater = false
+	quantity.allow_lesser = false
+	quantity.custom_minimum_size = Vector2(58, 0)
+	quantity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(quantity)
+
+	var sell_button := Button.new()
+	sell_button.name = "SellButton"
+	sell_button.text = "Sell $%d" % GameConfig.SELL_DECOR_PRICE
+	sell_button.custom_minimum_size = Vector2(84, 0)
+	sell_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sell_button.pressed.connect(func(): _on_sell_decor_pressed(decor_type_id, quantity))
+	row.add_child(sell_button)
 	return row
 
 
 func _on_sell_pressed(species_id: String, quantity: SpinBox) -> void:
 	game.sell_fish(species_id, int(quantity.value))
+	refresh()
+
+
+func _on_sell_decor_pressed(decor_type_id: String, quantity: SpinBox) -> void:
+	game.sell_decor(decor_type_id, int(quantity.value))
 	refresh()
 
 

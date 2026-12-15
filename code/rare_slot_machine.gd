@@ -33,6 +33,7 @@ func _check_result() -> void:
 		game.add_random_fish()
 		game.show_fish_popup()
 	elif slotbox.texture == symbol_textures[1]:
+		game.add_random_decor()
 		game.show_decor_popup()
 
 
