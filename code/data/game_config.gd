@@ -28,3 +28,6 @@ const SHOP_FISH_PRICE := 100
 ## Hồi lượt quay: cứ mỗi 5 phút thêm 1 lượt, tối đa 100.
 const SPIN_REGEN_INTERVAL := 300
 const SPIN_REGEN_CAP := 100
+
+## Giá bán một con cá trong kho.
+const SELL_FISH_PRICE := 100

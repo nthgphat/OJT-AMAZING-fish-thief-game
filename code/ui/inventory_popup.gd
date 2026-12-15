@@ -1,0 +1,174 @@
+class_name InventoryPopup
+extends Control
+## Kho đồ: tab cá (xem loài, hạng hiếm, số lượng, bán) và tab đồ trang trí.
+## Bấm ra ngoài hộp để đóng.
+
+signal closed
+
+const SCENE_PATH := "res://code/ui/inventory_popup.tscn"
+const DECOR_TEXTURE := "res://resources/decoration.png"
+const FALLBACK_FISH_TEXTURE := "res://resources/fish.png"
+
+var game: Game
+
+@onready var panel: PanelContainer = $Panel
+@onready var tabs: TabContainer = $Panel/VBox/Tabs
+@onready var fish_list: VBoxContainer = $Panel/VBox/Tabs/Fish/List
+@onready var decor_list: VBoxContainer = $Panel/VBox/Tabs/Decoration/List
+
+
+static func create(p_game: Game) -> InventoryPopup:
+	var popup: InventoryPopup = load(SCENE_PATH).instantiate()
+	popup.game = p_game
+	return popup
+
+
+func _ready() -> void:
+	refresh()
+
+
+func refresh() -> void:
+	if game == null or game.user == null:
+		return
+	_clear(fish_list)
+	_clear(decor_list)
+	_build_fish_rows()
+	_build_decor_rows()
+
+
+func _clear(list: Node) -> void:
+	for c in list.get_children():
+		list.remove_child(c)
+		c.queue_free()
+
+
+func _build_fish_rows() -> void:
+	var counts: Dictionary = {}
+	for f in game.user.tank.fishes:
+		counts[f.species_id] = int(counts.get(f.species_id, 0)) + 1
+
+	var ordered: Array[String] = []
+	for species_id in SpeciesDb.SPECIES:
+		if counts.has(species_id):
+			ordered.append(species_id)
+	for species_id in counts:
+		if not ordered.has(species_id):
+			ordered.append(species_id)
+
+	for species_id in ordered:
+		fish_list.add_child(_make_fish_row(species_id, int(counts[species_id])))
+
+
+func _make_fish_row(species_id: String, count: int) -> HBoxContainer:
+	var info: Dictionary = SpeciesDb.SPECIES.get(species_id, {})
+	var row := HBoxContainer.new()
+	row.name = "FishRow_" + species_id
+	row.add_theme_constant_override("separation", 6)
+
+	var icon := TextureRect.new()
+	icon.name = "Icon"
+	icon.custom_minimum_size = Vector2(28, 28)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.texture = load(str(info.get("texture", FALLBACK_FISH_TEXTURE)))
+	row.add_child(icon)
+
+	var text_box := VBoxContainer.new()
+	text_box.name = "Info"
+	text_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_box.add_theme_constant_override("separation", 0)
+	var name_label := Label.new()
+	name_label.name = "Name"
+	name_label.text = str(info.get("name", species_id))
+	text_box.add_child(name_label)
+	var rarity_label := Label.new()
+	rarity_label.name = "Rarity"
+	rarity_label.text = "Rarity: %d" % SpeciesDb.rarity_of(species_id)
+	rarity_label.add_theme_color_override("font_color", Color(0.75, 0.8, 0.9, 1))
+	text_box.add_child(rarity_label)
+	row.add_child(text_box)
+
+	var owned_label := Label.new()
+	owned_label.name = "Owned"
+	owned_label.text = "x%d" % count
+	owned_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(owned_label)
+
+	var quantity := SpinBox.new()
+	quantity.name = "Quantity"
+	quantity.min_value = 1
+	quantity.max_value = count
+	quantity.step = 1
+	quantity.value = 1
+	quantity.rounded = true
+	quantity.allow_greater = false
+	quantity.allow_lesser = false
+	quantity.custom_minimum_size = Vector2(58, 0)
+	quantity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(quantity)
+
+	var sell_button := Button.new()
+	sell_button.name = "SellButton"
+	sell_button.text = "Sell $%d" % GameConfig.SELL_FISH_PRICE
+	sell_button.custom_minimum_size = Vector2(84, 0)
+	sell_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sell_button.pressed.connect(func(): _on_sell_pressed(species_id, quantity))
+	row.add_child(sell_button)
+	return row
+
+
+func _build_decor_rows() -> void:
+	var counts: Dictionary = {}
+	for d in game.user.tank.decors:
+		counts[d.decor_type_id] = int(counts.get(d.decor_type_id, 0)) + 1
+	var keys := counts.keys()
+	keys.sort()
+	for decor_type_id in keys:
+		decor_list.add_child(_make_decor_row(str(decor_type_id), int(counts[decor_type_id])))
+
+
+func _make_decor_row(decor_type_id: String, count: int) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "DecorRow_" + decor_type_id
+	row.add_theme_constant_override("separation", 6)
+
+	var icon := TextureRect.new()
+	icon.name = "Icon"
+	icon.custom_minimum_size = Vector2(28, 28)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.texture = load(DECOR_TEXTURE)
+	row.add_child(icon)
+
+	var name_label := Label.new()
+	name_label.name = "Name"
+	name_label.text = decor_type_id.capitalize()
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+
+	var count_label := Label.new()
+	count_label.name = "Owned"
+	count_label.text = "x%d" % count
+	row.add_child(count_label)
+	return row
+
+
+func _on_sell_pressed(species_id: String, quantity: SpinBox) -> void:
+	game.sell_fish(species_id, int(quantity.value))
+	refresh()
+
+
+func _gui_input(event: InputEvent) -> void:
+	# Lớp phủ nhận cú bấm ngoài hộp; bấm trong hộp bị Panel chặn trước.
+	if event is InputEventMouseButton and event.pressed:
+		if not panel.get_global_rect().has_point(event.position):
+			_dismiss()
+
+
+func _dismiss() -> void:
+	closed.emit()
+	queue_free()

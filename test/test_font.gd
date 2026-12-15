@@ -22,7 +22,8 @@ func test_chu_tren_man_tron_deu_co_trong_font() -> void:
 		"Bể này không còn cá để trộm!", "Quay ra 3 con, lần này không trộm được con nào.", "Trộm được 2 con: Cá tép, Cá vàng, Cá koi, Cá thần tiên, Cá lưỡi dao.",
 		"2 con cá trơn tuột mất.", "Kẹp chỉ giữ được 1 con.", "You got a fish!", "You are out of spins!", "You got a decoration!",
 		"Shop", "10 Spins", "Adds 10 spins.", "Fish", "Adds a fish to your tank.", "$100",
-		"Spin Timer", "Spins: 10 / 100", "Next spin in 05:00", "Every 5 minutes you get 1 spin (up to 100)."]
+		"Spin Timer", "Spins: 10 / 100", "Next spin in 05:00", "Every 5 minutes you get 1 spin (up to 100).",
+		"Inventory", "Decoration", "Rarity: 1", "Sell $100", "x10"]
 	for t in texts:
 		for ch in t:
 			assert_true(font.has_char(ch.unicode_at(0)), "thiếu ký tự '%s' trong '%s'" % [ch, t])

@@ -48,11 +48,13 @@ var attacks: int:
 @onready var spins_pill : StatPill = $SpinsPill
 @onready var attacks_pill : StatPill = $AttacksPill
 @onready var steal_button : Button = $StealButton
+@onready var inventory_button : Button = $InventoryButton
 @onready var shop_button : Button = $ShopButton
 @onready var fishes := get_tree().get_first_node_in_group("Fishes")
 
 var _fish_nodes: Dictionary = {}  # id cá -> nút Fish
 var _steal_screen: StealScreen
+var _inventory_popup: InventoryPopup
 var _shop_popup: ShopPopup
 var _spin_timer_popup: SpinRegenPopup
 var _popup: ResultPopup
@@ -88,6 +90,7 @@ func _ready() -> void:
 	_sync_fish_nodes()
 
 	steal_button.pressed.connect(open_steal)
+	inventory_button.pressed.connect(open_inventory)
 	shop_button.pressed.connect(open_shop)
 	spins_pill.clicked.connect(open_spin_timer)
 	if user.spins < GameConfig.SPIN_REGEN_CAP:
@@ -205,6 +208,24 @@ func add_random_fish() -> FishData:
 	return add_fish(SpeciesDb.ids_with_rarity(GameConfig.SLOT_FISH_RARITY).pick_random())
 
 
+## Bán cá trong bể theo loài. Trả về số cá thực sự bán được.
+func sell_fish(species_id: String, quantity: int) -> int:
+	if quantity <= 0:
+		return 0
+	var to_remove: Array[String] = []
+	for f in user.tank.fishes:
+		if f.species_id == species_id and to_remove.size() < quantity:
+			to_remove.append(f.id)
+	for id in to_remove:
+		user.tank.remove_fish(id)
+	var removed := to_remove.size()
+	if removed > 0:
+		money += removed * GameConfig.SELL_FISH_PRICE
+		_sync_fish_nodes()
+		_mark_dirty()
+	return removed
+
+
 func _random_tank_position() -> Vector2:
 	var a := GameConfig.TANK_SPAWN_AREA
 	return Vector2(randf_range(a.position.x, a.end.x), randf_range(a.position.y, a.end.y))
@@ -253,6 +274,20 @@ func _close_steal() -> void:
 	_sync_fish_nodes()
 	refresh_labels()
 	save_now()
+
+
+# --- Kho đồ ---
+
+func open_inventory() -> void:
+	if _inventory_popup != null and is_instance_valid(_inventory_popup):
+		return
+	_inventory_popup = InventoryPopup.create(self)
+	_inventory_popup.closed.connect(_on_inventory_closed)
+	add_child(_inventory_popup)
+
+
+func _on_inventory_closed() -> void:
+	_inventory_popup = null
 
 
 # --- Cửa hàng ---
