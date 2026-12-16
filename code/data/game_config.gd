@@ -35,3 +35,10 @@ const SELL_DECOR_PRICE := 100
 
 ## Vùng đồ trang trí mới rơi xuống trong bể người chơi (gần mặt nước).
 const DECOR_SPAWN_AREA := Rect2(40, 20, 430, 20)
+
+## Thời gian hồi của máy slot hiếm sau mỗi lần quay (6 giờ).
+const RARE_SLOT_COOLDOWN := 6 * 60 * 60
+
+## Ấp trứng: mỗi trứng mất 1 giờ; tiền ấp nhanh tỉ lệ theo thời gian còn lại (đủ giờ = 100).
+const EGG_HATCH_TIME := 3600
+const EGG_RUSH_PRICE := 100

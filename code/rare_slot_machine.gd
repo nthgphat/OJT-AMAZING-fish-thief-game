@@ -25,7 +25,8 @@ func _on_spin_button_pressed() -> void:
 	
 	_check_result()
 	
-	game.rare_slot_machine_button.hide()
+	game.start_rare_slot_cooldown()
+	hide()
 
 
 func _check_result() -> void:

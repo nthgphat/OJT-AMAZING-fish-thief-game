@@ -9,6 +9,7 @@ var id: String = ""
 var owner: String = OWNER_PLAYER
 var fishes: Array[FishData] = []
 var decors: Array[DecorData] = []
+var eggs: Array[EggData] = []
 var locked_fish_id: String = ""  # Cá hiếm nhất của bể ma, không trộm được
 var seed: int = 0  # Để sinh lại đúng bể ma đó
 
@@ -50,11 +51,15 @@ func to_dict() -> Dictionary:
 	var decor_list: Array = []
 	for d in decors:
 		decor_list.append(d.to_dict())
+	var egg_list: Array = []
+	for e in eggs:
+		egg_list.append(e.to_dict())
 	return {
 		"id": id,
 		"owner": owner,
 		"fishes": fish_list,
 		"decors": decor_list,
+		"eggs": egg_list,
 		"locked_fish_id": locked_fish_id,
 		"seed": seed,
 	}
@@ -68,6 +73,8 @@ static func from_dict(d: Dictionary) -> TankData:
 		t.fishes.append(FishData.from_dict(fd))
 	for dd in d.get("decors", []):
 		t.decors.append(DecorData.from_dict(dd))
+	for ed in d.get("eggs", []):
+		t.eggs.append(EggData.from_dict(ed))
 	t.locked_fish_id = str(d.get("locked_fish_id", ""))
 	t.seed = int(d.get("seed", 0))
 	return t
