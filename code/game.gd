@@ -299,12 +299,44 @@ func sell_decor(decor_type_id: String, quantity: int) -> int:
 	return removed
 
 
-## Thêm một quả trứng vào bể (mặc định ấp 1 giờ). Trả về dữ liệu trứng.
-func add_egg(species_id: String, hatch_time: int = -1) -> EggData:
-	var data := EggData.create(species_id, hatch_time)
+## Thêm một quả trứng vào bể (mặc định ấp 1 giờ). Nhận hạng trứng (common/rare) hoặc id loài.
+func add_egg(rarity: String, hatch_time: int = -1) -> EggData:
+	var data := EggData.create(rarity, hatch_time)
 	user.tank.eggs.append(data)
 	_mark_dirty()
 	return data
+
+
+## Tạo trứng theo hạng (common / rare).
+func add_egg_by_rarity(rarity: String, hatch_time: int = -1) -> EggData:
+	return add_egg(rarity, hatch_time)
+
+
+## Tạo trứng ngẫu nhiên 50/50 common hoặc rare (không dùng cho sinh sản).
+func add_random_egg(hatch_time: int = -1) -> EggData:
+	return add_egg_by_rarity(SpeciesDb.RARITY_RARE if randf() < 0.5 else SpeciesDb.RARITY_COMMON, hatch_time)
+
+
+## Tỉ lệ ra trứng hiếm của một con cá: cá thường 10%, cá hiếm 50%.
+func rare_egg_chance_for_species(species_id: String) -> float:
+	if SpeciesDb.egg_rarity_of(species_id) == SpeciesDb.RARITY_RARE:
+		return GameConfig.RARE_FISH_RARE_EGG_CHANCE
+	return GameConfig.COMMON_FISH_RARE_EGG_CHANCE
+
+
+## Tỉ lệ ra trứng hiếm khi ghép 2 con cá: trung bình tỉ lệ của cả hai.
+func breed_rare_egg_chance(fish1: FishData, fish2: FishData) -> float:
+	if fish1 == null or fish2 == null:
+		return GameConfig.COMMON_FISH_RARE_EGG_CHANCE
+	return (rare_egg_chance_for_species(fish1.species_id) + rare_egg_chance_for_species(fish2.species_id)) * 0.5
+
+
+## Sinh sản 2 cá thành 1 trứng. `roll` (0..1) có thể truyền sẵn để test; < 0 thì bốc ngẫu nhiên.
+func breed_egg(fish1: FishData, fish2: FishData, roll: float = -1.0) -> EggData:
+	var chance := breed_rare_egg_chance(fish1, fish2)
+	var r := roll if roll >= 0.0 else randf()
+	var rarity := SpeciesDb.RARITY_RARE if r < chance else SpeciesDb.RARITY_COMMON
+	return add_egg_by_rarity(rarity)
 
 
 func find_egg(egg_id: String) -> EggData:
@@ -332,7 +364,7 @@ func tick_eggs(seconds: int = 1) -> int:
 		return 0
 	for egg in hatched:
 		user.tank.eggs.erase(egg)
-		add_fish(egg.species_id)
+		add_fish(SpeciesDb.random_species_for_egg_rarity(egg.rarity))
 	_mark_dirty()
 	return hatched.size()
 
@@ -354,7 +386,7 @@ func instant_hatch_egg(egg_id: String) -> bool:
 		return false
 	money -= cost
 	user.tank.eggs.erase(egg)
-	add_fish(egg.species_id)
+	add_fish(SpeciesDb.random_species_for_egg_rarity(egg.rarity))
 	_mark_dirty()
 	return true
 

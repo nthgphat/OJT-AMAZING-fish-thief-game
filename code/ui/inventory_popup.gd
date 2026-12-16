@@ -115,7 +115,7 @@ func _make_fish_row(species_id: String, count: int) -> HBoxContainer:
 	text_box.add_child(name_label)
 	var rarity_label := Label.new()
 	rarity_label.name = "Rarity"
-	rarity_label.text = "Rarity: %d" % SpeciesDb.rarity_of(species_id)
+	rarity_label.text = "Rarity: %s" % SpeciesDb.rarity_name_of(species_id)
 	rarity_label.add_theme_color_override("font_color", Color(0.75, 0.8, 0.9, 1))
 	text_box.add_child(rarity_label)
 	row.add_child(text_box)
@@ -228,24 +228,17 @@ func _build_egg_rows() -> void:
 	var counts: Dictionary = {}
 	var current: Dictionary = {}
 	for e in game.user.tank.eggs:
-		counts[e.species_id] = int(counts.get(e.species_id, 0)) + 1
-		if not current.has(e.species_id) or e.time_left < current[e.species_id].time_left:
-			current[e.species_id] = e
-	var ordered: Array[String] = []
-	for species_id in SpeciesDb.SPECIES:
-		if counts.has(species_id):
-			ordered.append(species_id)
-	for species_id in counts:
-		if not ordered.has(species_id):
-			ordered.append(species_id)
-	for species_id in ordered:
-		egg_list.add_child(_make_egg_row(species_id, int(counts[species_id]), current[species_id]))
+		counts[e.rarity] = int(counts.get(e.rarity, 0)) + 1
+		if not current.has(e.rarity) or e.time_left < current[e.rarity].time_left:
+			current[e.rarity] = e
+	for rarity in [SpeciesDb.RARITY_COMMON, SpeciesDb.RARITY_RARE]:
+		if counts.has(rarity):
+			egg_list.add_child(_make_egg_row(rarity, int(counts[rarity]), current[rarity]))
 
 
-func _make_egg_row(species_id: String, count: int, egg: EggData) -> HBoxContainer:
-	var info: Dictionary = SpeciesDb.SPECIES.get(species_id, {})
+func _make_egg_row(rarity: String, count: int, egg: EggData) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.name = "EggRow_" + species_id
+	row.name = "EggRow_" + rarity
 	row.add_theme_constant_override("separation", 6)
 
 	var icon := TextureRect.new()
@@ -255,12 +248,12 @@ func _make_egg_row(species_id: String, count: int, egg: EggData) -> HBoxContaine
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.texture = load(str(info.get("texture", FALLBACK_FISH_TEXTURE)))
+	icon.texture = load(SpeciesDb.egg_texture_for_rarity(rarity))
 	row.add_child(icon)
 
 	var name_label := Label.new()
 	name_label.name = "Name"
-	name_label.text = "%s Egg" % str(info.get("name", species_id))
+	name_label.text = "%s Egg" % rarity.capitalize()
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 

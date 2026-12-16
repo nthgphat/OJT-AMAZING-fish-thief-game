@@ -26,7 +26,8 @@ func test_chu_tren_man_tron_deu_co_trong_font() -> void:
 		"Inventory", "Decoration", "Rarity: 1", "Sell $100", "x10", "Rock", "Plant", "Castle",
 		"Rare spin ready", "Next rare spin in 00:00:00",
 		"Breeding", "Fish Breeding", "Parent 1", "Parent 2", "Breed Egg", "Need at least 2 fish.", "Egg obtained!",
-		"Eggs", "Cá tép Egg", "Time left: 01:00:00", "Hatch $100"]
+		"Eggs", "Cá tép Egg", "Common Egg", "Rare Egg", "Time left: 01:00:00", "Hatch $100",
+		"Cá hiếm", "Rarity: Common", "Rarity: Rare"]
 	for t in texts:
 		for ch in t:
 			assert_true(font.has_char(ch.unicode_at(0)), "thiếu ký tự '%s' trong '%s'" % [ch, t])

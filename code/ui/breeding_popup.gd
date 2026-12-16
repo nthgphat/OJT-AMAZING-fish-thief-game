@@ -65,11 +65,11 @@ func _on_breed_pressed() -> void:
 	if _fish_ids.size() < 2 or i1 < 0 or i2 < 0 or i1 == i2:
 		return
 	var parent1: FishData = game.user.tank.find_fish(_fish_ids[i1])
-	if parent1 == null:
+	var parent2: FishData = game.user.tank.find_fish(_fish_ids[i2])
+	if parent1 == null or parent2 == null:
 		refresh_options()
 		return
-	# TẠM: trứng mang loài của cá bố/mẹ thứ nhất, chờ luật di truyền của nhóm chốt.
-	game.add_egg(parent1.species_id)
+	game.breed_egg(parent1, parent2)
 	message_label.text = "Egg obtained!"
 	_update_breed_button()
 

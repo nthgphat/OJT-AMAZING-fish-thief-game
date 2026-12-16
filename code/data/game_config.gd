@@ -42,3 +42,7 @@ const RARE_SLOT_COOLDOWN := 6 * 60 * 60
 ## Ấp trứng: mỗi trứng mất 1 giờ; tiền ấp nhanh tỉ lệ theo thời gian còn lại (đủ giờ = 100).
 const EGG_HATCH_TIME := 3600
 const EGG_RUSH_PRICE := 100
+
+## Tỉ lệ ra trứng hiếm khi sinh sản. Cá thường 10%, cá hiếm 50%; ghép đôi lấy trung bình.
+const COMMON_FISH_RARE_EGG_CHANCE := 0.1
+const RARE_FISH_RARE_EGG_CHANCE := 0.5

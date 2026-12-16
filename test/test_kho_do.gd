@@ -93,7 +93,7 @@ func test_tab_ca_gom_loai_hien_hinh_ten_hang_so_luong_va_nut_ban() -> void:
 	var sell: Button = row.get_node("SellButton")
 	assert_eq(icon.texture.resource_path, "res://resources/fish.png")
 	assert_eq(row.get_node("Info/Name").text, "Cá tép")
-	assert_eq(row.get_node("Info/Rarity").text, "Rarity: 1")
+	assert_eq(row.get_node("Info/Rarity").text, "Rarity: Common")
 	assert_eq(owned.text, "x3")
 	assert_eq(quantity.min_value, 1.0)
 	assert_eq(quantity.max_value, 3.0)
