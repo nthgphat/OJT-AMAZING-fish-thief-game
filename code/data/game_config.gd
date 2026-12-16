@@ -35,3 +35,7 @@ const SELL_DECOR_PRICE := 100
 
 ## Vùng đồ trang trí mới rơi xuống trong bể người chơi (gần mặt nước).
 const DECOR_SPAWN_AREA := Rect2(40, 20, 430, 20)
+## Dice: cost per bet and payout multipliers (placeholders, tune with the team).
+const DICE_COST := 20
+const DICE_PAYOUT_RANGE := 2
+const DICE_PAYOUT_SEVEN := 5

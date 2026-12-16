@@ -53,6 +53,7 @@ var attacks: int:
 @onready var shop_button : Button = $ShopButton
 @onready var fishes := get_tree().get_first_node_in_group("Fishes")
 @onready var decorations := get_tree().get_first_node_in_group("Decorations")
+@onready var dice_button : Button = $DiceButton
 
 var _fish_nodes: Dictionary = {}  # id cá -> nút Fish
 var _decor_nodes: Dictionary = {}  # id đồ trang trí -> nút Decor
@@ -64,6 +65,7 @@ var _popup: ResultPopup
 var _dirty := false
 var _save_timer: Timer
 var _regen_timer: Timer
+var _dice_popup: DicePopup
 
 
 func _ready() -> void:
@@ -97,6 +99,7 @@ func _ready() -> void:
 	inventory_button.pressed.connect(open_inventory)
 	shop_button.pressed.connect(open_shop)
 	spins_pill.clicked.connect(open_spin_timer)
+	dice_button.pressed.connect(open_dice)	
 	if user.spins < GameConfig.SPIN_REGEN_CAP:
 		_regen_timer.start()
 	refresh_labels()
@@ -362,6 +365,16 @@ func open_shop() -> void:
 func _on_shop_closed() -> void:
 	_shop_popup = null
 
+func open_dice() -> void:
+	if _dice_popup != null and is_instance_valid(_dice_popup):
+		return
+	_dice_popup = DicePopup.create(self)
+	_dice_popup.closed.connect(_on_dice_closed)
+	add_child(_dice_popup)
+
+
+func _on_dice_closed() -> void:
+	_dice_popup = null
 
 # --- Hẹn giờ hồi lượt quay ---
 
