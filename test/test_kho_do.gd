@@ -65,14 +65,15 @@ func test_bam_nut_kho_do_mo_kho_va_chi_mot_cai() -> void:
 	assert_eq(_inventory_popups(g).size(), 1, "chỉ mở một kho")
 
 
-func test_kho_co_hai_tab_ca_va_do_trang_tri() -> void:
+func test_kho_co_ba_tab_ca_do_trang_tri_va_trung() -> void:
 	var g := await _make_game()
 	g.open_inventory()
 	await wait_frames(2)
 	var popup: InventoryPopup = _inventory_popups(g)[0]
-	assert_eq(popup.tabs.get_tab_count(), 2)
+	assert_eq(popup.tabs.get_tab_count(), 3)
 	assert_eq(popup.tabs.get_tab_title(0), "Fish")
 	assert_eq(popup.tabs.get_tab_title(1), "Decoration")
+	assert_eq(popup.tabs.get_tab_title(2), "Eggs")
 	var screen := Rect2(Vector2.ZERO, g.get_viewport().get_visible_rect().size)
 	assert_true(screen.encloses(popup.panel.get_global_rect()), "kho phải nằm trong màn hình")
 
@@ -92,7 +93,7 @@ func test_tab_ca_gom_loai_hien_hinh_ten_hang_so_luong_va_nut_ban() -> void:
 	var sell: Button = row.get_node("SellButton")
 	assert_eq(icon.texture.resource_path, "res://resources/fish.png")
 	assert_eq(row.get_node("Info/Name").text, "Cá tép")
-	assert_eq(row.get_node("Info/Rarity").text, "Rarity: 1")
+	assert_eq(row.get_node("Info/Rarity").text, "Rarity: Common")
 	assert_eq(owned.text, "x3")
 	assert_eq(quantity.min_value, 1.0)
 	assert_eq(quantity.max_value, 3.0)

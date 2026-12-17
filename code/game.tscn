@@ -50,7 +50,14 @@ offset_left = 16.0
 offset_top = 215.0
 offset_right = 184.0
 offset_bottom = 240.0
-text = "Rare slot available!"
+text = "Rare spin ready"
+
+[node name="BreedingButton" type="Button" parent="." unique_id=1774392206]
+offset_left = 16.0
+offset_top = 183.0
+offset_right = 120.0
+offset_bottom = 208.0
+text = "Breeding"
 
 [node name="AttacksPill" parent="." unique_id=1231085604 instance=ExtResource("5_pill")]
 anchors_preset = 1

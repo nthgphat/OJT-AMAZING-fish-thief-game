@@ -49,6 +49,7 @@ var attacks: int:
 @onready var spins_pill : StatPill = $SpinsPill
 @onready var attacks_pill : StatPill = $AttacksPill
 @onready var steal_button : Button = $StealButton
+@onready var breeding_button : Button = $BreedingButton
 @onready var inventory_button : Button = $InventoryButton
 @onready var shop_button : Button = $ShopButton
 @onready var fishes := get_tree().get_first_node_in_group("Fishes")
@@ -58,6 +59,7 @@ var attacks: int:
 var _fish_nodes: Dictionary = {}  # id cá -> nút Fish
 var _decor_nodes: Dictionary = {}  # id đồ trang trí -> nút Decor
 var _steal_screen: StealScreen
+var _breeding_popup: BreedingPopup
 var _inventory_popup: InventoryPopup
 var _shop_popup: ShopPopup
 var _spin_timer_popup: SpinRegenPopup
@@ -65,7 +67,13 @@ var _popup: ResultPopup
 var _dirty := false
 var _save_timer: Timer
 var _regen_timer: Timer
+<<<<<<< HEAD
 var _dice_popup: DicePopup
+=======
+var _rare_slot_timer: Timer
+var _rare_slot_ui_timer: Timer
+var _egg_timer: Timer
+>>>>>>> origin/main
 
 
 func _ready() -> void:
@@ -88,6 +96,31 @@ func _ready() -> void:
 	_regen_timer.timeout.connect(_on_regen_timer_timeout)
 	add_child(_regen_timer)
 
+	# Hồi máy slot hiếm: một Timer 6 giờ và một Timer 1 giây để cập nhật chữ trên nút.
+	_rare_slot_timer = Timer.new()
+	_rare_slot_timer.name = "RareSlotCooldownTimer"
+	_rare_slot_timer.wait_time = GameConfig.RARE_SLOT_COOLDOWN
+	_rare_slot_timer.one_shot = true
+	_rare_slot_timer.timeout.connect(_on_rare_slot_timer_timeout)
+	add_child(_rare_slot_timer)
+
+	_rare_slot_ui_timer = Timer.new()
+	_rare_slot_ui_timer.name = "RareSlotButtonTimer"
+	_rare_slot_ui_timer.wait_time = 1.0
+	_rare_slot_ui_timer.one_shot = false
+	_rare_slot_ui_timer.timeout.connect(_refresh_rare_slot_button)
+	add_child(_rare_slot_ui_timer)
+	_rare_slot_ui_timer.start()
+
+	# Đồng hồ ấp trứng: mỗi giây trừ thời gian còn lại của mọi trứng.
+	_egg_timer = Timer.new()
+	_egg_timer.name = "EggHatchTimer"
+	_egg_timer.wait_time = 1.0
+	_egg_timer.one_shot = false
+	_egg_timer.timeout.connect(_on_egg_timer_timeout)
+	add_child(_egg_timer)
+	_egg_timer.start()
+
 	# Bỏ cá đặt sẵn trong cảnh, dựng lại cá từ dữ liệu
 	for c in fishes.get_children():
 		fishes.remove_child(c)
@@ -96,12 +129,14 @@ func _ready() -> void:
 	_sync_decor_nodes()
 
 	steal_button.pressed.connect(open_steal)
+	breeding_button.pressed.connect(open_breeding)
 	inventory_button.pressed.connect(open_inventory)
 	shop_button.pressed.connect(open_shop)
 	spins_pill.clicked.connect(open_spin_timer)
 	dice_button.pressed.connect(open_dice)	
 	if user.spins < GameConfig.SPIN_REGEN_CAP:
 		_regen_timer.start()
+	_refresh_rare_slot_button()
 	refresh_labels()
 
 
@@ -270,6 +305,98 @@ func sell_decor(decor_type_id: String, quantity: int) -> int:
 	return removed
 
 
+## Thêm một quả trứng vào bể (mặc định ấp 1 giờ). Nhận hạng trứng (common/rare) hoặc id loài.
+func add_egg(rarity: String, hatch_time: int = -1) -> EggData:
+	var data := EggData.create(rarity, hatch_time)
+	user.tank.eggs.append(data)
+	_mark_dirty()
+	return data
+
+
+## Tạo trứng theo hạng (common / rare).
+func add_egg_by_rarity(rarity: String, hatch_time: int = -1) -> EggData:
+	return add_egg(rarity, hatch_time)
+
+
+## Tạo trứng ngẫu nhiên 50/50 common hoặc rare (không dùng cho sinh sản).
+func add_random_egg(hatch_time: int = -1) -> EggData:
+	return add_egg_by_rarity(SpeciesDb.RARITY_RARE if randf() < 0.5 else SpeciesDb.RARITY_COMMON, hatch_time)
+
+
+## Tỉ lệ ra trứng hiếm của một con cá: cá thường 10%, cá hiếm 50%.
+func rare_egg_chance_for_species(species_id: String) -> float:
+	if SpeciesDb.egg_rarity_of(species_id) == SpeciesDb.RARITY_RARE:
+		return GameConfig.RARE_FISH_RARE_EGG_CHANCE
+	return GameConfig.COMMON_FISH_RARE_EGG_CHANCE
+
+
+## Tỉ lệ ra trứng hiếm khi ghép 2 con cá: trung bình tỉ lệ của cả hai.
+func breed_rare_egg_chance(fish1: FishData, fish2: FishData) -> float:
+	if fish1 == null or fish2 == null:
+		return GameConfig.COMMON_FISH_RARE_EGG_CHANCE
+	return (rare_egg_chance_for_species(fish1.species_id) + rare_egg_chance_for_species(fish2.species_id)) * 0.5
+
+
+## Sinh sản 2 cá thành 1 trứng. `roll` (0..1) có thể truyền sẵn để test; < 0 thì bốc ngẫu nhiên.
+func breed_egg(fish1: FishData, fish2: FishData, roll: float = -1.0) -> EggData:
+	var chance := breed_rare_egg_chance(fish1, fish2)
+	var r := roll if roll >= 0.0 else randf()
+	var rarity := SpeciesDb.RARITY_RARE if r < chance else SpeciesDb.RARITY_COMMON
+	return add_egg_by_rarity(rarity)
+
+
+func find_egg(egg_id: String) -> EggData:
+	for e in user.tank.eggs:
+		if e.id == egg_id:
+			return e
+	return null
+
+
+func _on_egg_timer_timeout() -> void:
+	tick_eggs(1)
+
+
+## Giảm thời gian ấp của mọi trứng; trứng nào hết giờ thì nở thành cá. Trả về số trứng đã nở.
+func tick_eggs(seconds: int = 1) -> int:
+	if user == null or seconds <= 0 or user.tank.eggs.is_empty():
+		return 0
+	var hatched: Array[EggData] = []
+	for egg in user.tank.eggs:
+		egg.time_left = maxi(0, egg.time_left - seconds)
+		if egg.time_left <= 0:
+			hatched.append(egg)
+	if hatched.is_empty():
+		_mark_dirty()
+		return 0
+	for egg in hatched:
+		user.tank.eggs.erase(egg)
+		add_fish(SpeciesDb.random_species_for_egg_rarity(egg.rarity))
+	_mark_dirty()
+	return hatched.size()
+
+
+## Tiền cần để ấp nhanh một quả trứng: tỉ lệ theo thời gian còn lại (đủ 1 giờ = 100).
+func egg_instant_hatch_cost(egg: EggData) -> int:
+	if egg == null or egg.time_left <= 0:
+		return 0
+	return ceili(float(GameConfig.EGG_RUSH_PRICE) * float(egg.time_left) / float(GameConfig.EGG_HATCH_TIME))
+
+
+## Trả tiền để ấp nhanh một quả trứng ngay lập tức. Trả về true nếu thành công.
+func instant_hatch_egg(egg_id: String) -> bool:
+	var egg := find_egg(egg_id)
+	if egg == null:
+		return false
+	var cost := egg_instant_hatch_cost(egg)
+	if money < cost:
+		return false
+	money -= cost
+	user.tank.eggs.erase(egg)
+	add_fish(SpeciesDb.random_species_for_egg_rarity(egg.rarity))
+	_mark_dirty()
+	return true
+
+
 func _random_tank_position() -> Vector2:
 	var a := GameConfig.TANK_SPAWN_AREA
 	return Vector2(randf_range(a.position.x, a.end.x), randf_range(a.position.y, a.end.y))
@@ -336,6 +463,20 @@ func _close_steal() -> void:
 	_sync_fish_nodes()
 	refresh_labels()
 	save_now()
+
+
+# --- Sinh sản ---
+
+func open_breeding() -> void:
+	if _breeding_popup != null and is_instance_valid(_breeding_popup):
+		return
+	_breeding_popup = BreedingPopup.create(self)
+	_breeding_popup.closed.connect(_on_breeding_closed)
+	add_child(_breeding_popup)
+
+
+func _on_breeding_closed() -> void:
+	_breeding_popup = null
 
 
 # --- Kho đồ ---
@@ -416,5 +557,44 @@ func _notification(what: int) -> void:
 		save_now()
 
 
+# --- Máy slot hiếm ---
+
+func start_rare_slot_cooldown() -> void:
+	_rare_slot_timer.start()
+	_refresh_rare_slot_button()
+
+
+func is_rare_spin_ready() -> bool:
+	return _rare_slot_timer == null or _rare_slot_timer.is_stopped()
+
+
+func rare_slot_cooldown_left() -> int:
+	if _rare_slot_timer == null or _rare_slot_timer.is_stopped():
+		return 0
+	return ceili(_rare_slot_timer.time_left)
+
+
+func _on_rare_slot_timer_timeout() -> void:
+	_refresh_rare_slot_button()
+
+
+func _refresh_rare_slot_button() -> void:
+	if rare_slot_machine_button == null:
+		return
+	if is_rare_spin_ready():
+		rare_slot_machine_button.text = "Rare spin ready"
+		rare_slot_machine_button.disabled = false
+		return
+	var left := rare_slot_cooldown_left()
+	var hours := floori(float(left) / 3600.0)
+	var minutes := floori(float(left % 3600) / 60.0)
+	var seconds := left % 60
+	rare_slot_machine_button.text = "Next rare spin in %02d:%02d:%02d" % [hours, minutes, seconds]
+	rare_slot_machine_button.disabled = true
+
+
 func _on_rare_slot_machine_button_pressed() -> void:
+	if not is_rare_spin_ready():
+		return
+	rare_slot_machine.spin_button.disabled = false
 	rare_slot_machine.show()

@@ -1,6 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://cx3dd6cjdlq41"]
 
-[ext_resource type="Script" path="res://code/ui/result_popup.gd" id="1_popup"]
+[ext_resource type="Script" uid="uid://q4i5vnft2l0f" path="res://code/ui/result_popup.gd" id="1_popup"]
 [ext_resource type="Texture2D" uid="uid://5kvj60mqqhq6" path="res://resources/fish.png" id="2_fish"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_popup"]
@@ -19,7 +19,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[node name="ResultPopup" type="Control"]
+[node name="ResultPopup" type="Control" unique_id=597242368]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,7 +28,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_popup")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=1932306161]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,7 +38,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.5)
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=677782921]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -49,21 +49,20 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_popup")
 
-[node name="Row" type="HBoxContainer" parent="Panel"]
+[node name="Row" type="HBoxContainer" parent="Panel" unique_id=907248751]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="Panel/Row"]
+[node name="Icon" type="TextureRect" parent="Panel/Row" unique_id=118812311]
+texture_filter = 1
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_vertical = 4
+texture = ExtResource("2_fish")
 expand_mode = 1
 stretch_mode = 5
-texture_filter = 1
-texture = ExtResource("2_fish")
 
-[node name="Message" type="Label" parent="Panel/Row"]
+[node name="Message" type="Label" parent="Panel/Row" unique_id=1875209055]
 layout_mode = 2
-size_flags_vertical = 4
-text = "You got a fish!"
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "You got a fish!"

@@ -35,7 +35,21 @@ const SELL_DECOR_PRICE := 100
 
 ## Vùng đồ trang trí mới rơi xuống trong bể người chơi (gần mặt nước).
 const DECOR_SPAWN_AREA := Rect2(40, 20, 430, 20)
+<<<<<<< HEAD
 ## Dice: cost per bet and payout multipliers (placeholders, tune with the team).
 const DICE_COST := 20
 const DICE_PAYOUT_RANGE := 2
 const DICE_PAYOUT_SEVEN := 5
+=======
+
+## Thời gian hồi của máy slot hiếm sau mỗi lần quay (6 giờ).
+const RARE_SLOT_COOLDOWN := 6 * 60 * 60
+
+## Ấp trứng: mỗi trứng mất 1 giờ; tiền ấp nhanh tỉ lệ theo thời gian còn lại (đủ giờ = 100).
+const EGG_HATCH_TIME := 3600
+const EGG_RUSH_PRICE := 100
+
+## Tỉ lệ ra trứng hiếm khi sinh sản. Cá thường 10%, cá hiếm 50%; ghép đôi lấy trung bình.
+const COMMON_FISH_RARE_EGG_CHANCE := 0.1
+const RARE_FISH_RARE_EGG_CHANCE := 0.5
+>>>>>>> origin/main
