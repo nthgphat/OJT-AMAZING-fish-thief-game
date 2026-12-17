@@ -35,8 +35,9 @@ func _check_result() -> void:
 	
 	if t1 == t2 && t2 == t3:
 		if t1 == symbol_textures[0]:
-			game.money += 100
-			game.show_gain(game.money_pill, 100)
+			var money_win := game.apply_slot_money_bonus(100)
+			game.money += money_win
+			game.show_gain(game.money_pill, money_win)
 		elif t1 == symbol_textures[1]:
 			game.spins += 20
 			game.show_gain(game.spins_pill, 20)
@@ -54,7 +55,8 @@ func _check_result() -> void:
 				money_gained += 10
 			elif slotboxes[i].texture == symbol_textures[1]:
 				spins_gained += 1
-		
+		if money_gained > 0:
+			money_gained = game.apply_slot_money_bonus(money_gained)
 		game.money += money_gained
 		game.spins += spins_gained
 		game.show_gain(game.money_pill, money_gained)

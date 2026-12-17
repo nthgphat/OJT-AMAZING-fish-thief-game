@@ -73,7 +73,11 @@ func test_hai_lua_chon_co_hinh_ten_mo_ta_va_nut_gia() -> void:
 	assert_eq(shop.fish_desc.text, "Adds a fish to your tank.")
 	assert_eq(shop.buy_spins_button.text, "$100")
 	assert_eq(shop.buy_fish_button.text, "$100")
-	for row in [shop.spin_row, shop.fish_row]:
+	assert_eq(shop.decor_icon.texture.resource_path, "res://resources/decoration.png")
+	assert_eq(shop.decor_name.text, "Decoration")
+	assert_eq(shop.decor_desc.text, "Adds a decoration (+5% slot money).")
+	assert_eq(shop.buy_decor_button.text, "$200")
+	for row in [shop.spin_row, shop.fish_row, shop.decor_row]:
 		var icon: TextureRect = row.get_node("Icon")
 		var info: Control = row.get_node("Info")
 		var buy: Button = row.get_node("BuyButton")
@@ -100,6 +104,22 @@ func test_mua_luot_quay_tru_tien_va_cong_luot() -> void:
 	assert_eq(g.spins_pill.value, 20)
 	assert_true(shop.buy_spins_button.disabled, "hết đủ tiền thì nút mua bị khóa")
 	assert_true(shop.buy_fish_button.disabled)
+	assert_true(shop.buy_decor_button.disabled)
+
+
+func test_mua_do_trang_tri_tru_200_tien_va_them_do() -> void:
+	var g := await _make_game()
+	g.money = 250
+	g.open_shop()
+	await wait_frames(2)
+	var shop: ShopPopup = _shop_popups(g)[0]
+	assert_false(shop.buy_decor_button.disabled)
+	shop.buy_decor_button.pressed.emit()
+	await wait_frames(2)
+	assert_eq(g.money, 50)
+	assert_eq(g.user.tank.decors.size(), 1)
+	assert_eq(g.user.tank.decors[0].enabled, true)
+	assert_true(shop.buy_decor_button.disabled, "còn 50 tiền thì không đủ 200")
 
 
 func test_mua_ca_tru_tien_va_them_ca() -> void:
@@ -127,11 +147,14 @@ func test_khong_du_tien_khong_mua_duoc() -> void:
 	var shop: ShopPopup = _shop_popups(g)[0]
 	assert_true(shop.buy_spins_button.disabled)
 	assert_true(shop.buy_fish_button.disabled)
+	assert_true(shop.buy_decor_button.disabled)
 	shop.buy_spins_button.pressed.emit()
 	shop.buy_fish_button.pressed.emit()
+	shop.buy_decor_button.pressed.emit()
 	assert_eq(g.money, 99)
 	assert_eq(g.spins, 10)
 	assert_eq(g.user.tank.fishes.size(), 1)
+	assert_eq(g.user.tank.decors.size(), 0)
 
 
 func test_bam_ngoai_hop_thi_dong_cua_hang() -> void:

@@ -120,6 +120,7 @@ func _ready() -> void:
 	for c in fishes.get_children():
 		fishes.remove_child(c)
 		c.queue_free()
+	_enforce_decor_cap()
 	_sync_fish_nodes()
 	_sync_decor_nodes()
 
@@ -248,6 +249,7 @@ func add_random_fish() -> FishData:
 func add_decor(decor_type_id: String) -> DecorData:
 	var data := DecorData.create(decor_type_id)
 	data.position = _random_decor_spawn_position()
+	data.enabled = active_decor_count() < GameConfig.MAX_ACTIVE_DECORS
 	user.tank.decors.append(data)
 	_sync_decor_nodes()
 	_mark_dirty()
@@ -256,6 +258,65 @@ func add_decor(decor_type_id: String) -> DecorData:
 
 func add_random_decor() -> DecorData:
 	return add_decor(GhostConfig.DECOR_TYPES.pick_random())
+
+
+func find_decor(decor_id: String) -> DecorData:
+	for d in user.tank.decors:
+		if d.id == decor_id:
+			return d
+	return null
+
+
+func active_decor_count() -> int:
+	var count := 0
+	for d in user.tank.decors:
+		if d.enabled:
+			count += 1
+	return count
+
+
+## Bật/tắt một món đồ trang trí. Trả về false nếu đã đủ 10 món đang bật.
+func set_decor_enabled(decor_id: String, enabled: bool) -> bool:
+	var decor := find_decor(decor_id)
+	if decor == null:
+		return false
+	if decor.enabled == enabled:
+		return true
+	if enabled and active_decor_count() >= GameConfig.MAX_ACTIVE_DECORS:
+		return false
+	decor.enabled = enabled
+	_mark_dirty()
+	return true
+
+
+func toggle_decor(decor_id: String) -> bool:
+	var decor := find_decor(decor_id)
+	if decor == null:
+		return false
+	return set_decor_enabled(decor_id, not decor.enabled)
+
+
+## Phần trăm tiền thưởng thêm từ máy slot theo số đồ trang trí đang bật.
+func slot_money_bonus_percent() -> int:
+	return active_decor_count() * GameConfig.DECOR_MONEY_BONUS_PERCENT
+
+
+## Nhân tiền thưởng máy slot (làm tròn lên).
+func apply_slot_money_bonus(amount: int) -> int:
+	if amount <= 0:
+		return 0
+	var scaled := amount * (100 + slot_money_bonus_percent())
+	return floori(float(scaled + 99) / 100.0)
+
+
+func _enforce_decor_cap() -> void:
+	var active := 0
+	for d in user.tank.decors:
+		if not d.enabled:
+			continue
+		active += 1
+		if active > GameConfig.MAX_ACTIVE_DECORS:
+			d.enabled = false
 
 
 func _random_decor_spawn_position() -> Vector2:

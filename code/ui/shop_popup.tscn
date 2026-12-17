@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://code/ui/shop_popup.gd" id="1_shop"]
 [ext_resource type="Texture2D" uid="uid://du1p6mqew5moy" path="res://resources/more_slots.png" id="2_spins"]
 [ext_resource type="Texture2D" uid="uid://5kvj60mqqhq6" path="res://resources/fish.png" id="3_fish"]
+[ext_resource type="Texture2D" uid="uid://b3146c11dpugl" path="res://resources/decoration.png" id="4_decor"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 12.0
@@ -127,3 +128,37 @@ custom_minimum_size = Vector2(72, 32)
 layout_mode = 2
 size_flags_vertical = 4
 text = "$100"
+
+[node name="DecorRow" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Panel/VBox/DecorRow"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 1
+texture = ExtResource("4_decor")
+
+[node name="Info" type="VBoxContainer" parent="Panel/VBox/DecorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Panel/VBox/DecorRow/Info"]
+layout_mode = 2
+text = "Decoration"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Desc" type="Label" parent="Panel/VBox/DecorRow/Info"]
+layout_mode = 2
+text = "Adds a decoration (+5% slot money)."
+theme_override_colors/font_color = Color(0.75, 0.8, 0.9, 1)
+
+[node name="BuyButton" type="Button" parent="Panel/VBox/DecorRow"]
+custom_minimum_size = Vector2(72, 32)
+layout_mode = 2
+size_flags_vertical = 4
+text = "$200"

@@ -150,16 +150,20 @@ func _make_fish_row(species_id: String, count: int) -> HBoxContainer:
 
 
 func _build_decor_rows() -> void:
-	var counts: Dictionary = {}
+	var groups: Dictionary = {}
 	for d in game.user.tank.decors:
-		counts[d.decor_type_id] = int(counts.get(d.decor_type_id, 0)) + 1
-	var keys := counts.keys()
+		if not groups.has(d.decor_type_id):
+			groups[d.decor_type_id] = []
+		groups[d.decor_type_id].append(d)
+	var keys := groups.keys()
 	keys.sort()
 	for decor_type_id in keys:
-		decor_list.add_child(_make_decor_row(str(decor_type_id), int(counts[decor_type_id])))
+		var items: Array = groups[decor_type_id]
+		decor_list.add_child(_make_decor_row(str(decor_type_id), items))
 
 
-func _make_decor_row(decor_type_id: String, count: int) -> HBoxContainer:
+func _make_decor_row(decor_type_id: String, items: Array) -> HBoxContainer:
+	var count := items.size()
 	var row := HBoxContainer.new()
 	row.name = "DecorRow_" + decor_type_id
 	row.add_theme_constant_override("separation", 6)
@@ -206,7 +210,32 @@ func _make_decor_row(decor_type_id: String, count: int) -> HBoxContainer:
 	sell_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sell_button.pressed.connect(func(): _on_sell_decor_pressed(decor_type_id, quantity))
 	row.add_child(sell_button)
+
+	var toggles := VBoxContainer.new()
+	toggles.name = "Toggles"
+	toggles.add_theme_constant_override("separation", 2)
+	var active_total := game.active_decor_count()
+	for i in items.size():
+		var decor: DecorData = items[i]
+		var toggle := Button.new()
+		toggle.name = "Toggle_%d" % (i + 1)
+		toggle.text = "On" if decor.enabled else "Off"
+		toggle.set_meta("decor_id", decor.id)
+		toggle.custom_minimum_size = Vector2(44, 0)
+		toggle.disabled = not decor.enabled and active_total >= GameConfig.MAX_ACTIVE_DECORS
+		toggle.pressed.connect(func(): _on_toggle_decor_pressed(decor.id))
+		toggles.add_child(toggle)
+	row.add_child(toggles)
 	return row
+
+
+func _on_toggle_decor_pressed(decor_id: String) -> void:
+	var decor := game.find_decor(decor_id)
+	if decor == null:
+		return
+	game.set_decor_enabled(decor_id, not decor.enabled)
+	_clear(decor_list)
+	_build_decor_rows()
 
 
 func _on_sell_pressed(species_id: String, quantity: SpinBox) -> void:

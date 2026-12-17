@@ -24,6 +24,11 @@ const TANK_SPAWN_AREA := Rect2(40, 40, 430, 170)
 const SHOP_SPINS_AMOUNT := 10
 const SHOP_SPINS_PRICE := 100
 const SHOP_FISH_PRICE := 100
+const SHOP_DECOR_PRICE := 200
+
+## Đồ trang trí bật: mỗi món cộng 5% tiền từ máy slot, tối đa 10 món cùng lúc.
+const DECOR_MONEY_BONUS_PERCENT := 5
+const MAX_ACTIVE_DECORS := 10
 
 ## Hồi lượt quay: cứ mỗi 5 phút thêm 1 lượt, tối đa 100.
 const SPIN_REGEN_INTERVAL := 300
