@@ -67,13 +67,10 @@ var _popup: ResultPopup
 var _dirty := false
 var _save_timer: Timer
 var _regen_timer: Timer
-<<<<<<< HEAD
 var _dice_popup: DicePopup
-=======
 var _rare_slot_timer: Timer
 var _rare_slot_ui_timer: Timer
 var _egg_timer: Timer
->>>>>>> origin/main
 
 
 func _ready() -> void:
