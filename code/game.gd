@@ -8,6 +8,7 @@ const FISH_SCENE := preload("res://code/fish/fish.tscn")
 const DECOR_SCENE := preload("res://code/fish/decor.tscn")
 const FISH_ICON := preload("res://resources/fish.png")
 const DECOR_ICON := preload("res://resources/decoration.png")
+const MAX_NOTIFICATIONS := 50
 
 ## Nơi lưu. Test đổi sang file riêng để không đụng bản lưu thật.
 var save_path: String = SaveStore.DEFAULT_PATH
@@ -55,6 +56,7 @@ var attacks: int:
 @onready var fishes := get_tree().get_first_node_in_group("Fishes")
 @onready var decorations := get_tree().get_first_node_in_group("Decorations")
 @onready var dice_button : Button = $DiceButton
+@onready var notifications_button : Button = $NotificationsButton
 
 var _fish_nodes: Dictionary = {}  # id cá -> nút Fish
 var _decor_nodes: Dictionary = {}  # id đồ trang trí -> nút Decor
@@ -71,7 +73,10 @@ var _dice_popup: DicePopup
 var _rare_slot_timer: Timer
 var _rare_slot_ui_timer: Timer
 var _egg_timer: Timer
-
+var notifications: Array[Dictionary] = []
+var unread_notifications := 0
+var _notifications_popup: NotificationsPopup
+var _demo_notification_timer: Timer
 
 func _ready() -> void:
 	user = SaveStore.load_user(save_path)
@@ -130,7 +135,16 @@ func _ready() -> void:
 	inventory_button.pressed.connect(open_inventory)
 	shop_button.pressed.connect(open_shop)
 	spins_pill.clicked.connect(open_spin_timer)
-	dice_button.pressed.connect(open_dice)	
+	dice_button.pressed.connect(open_dice)
+	notifications_button.pressed.connect(open_notifications)
+	if GameConfig.DEMO_NOTIFICATIONS_ENABLED:
+		_demo_notification_timer = Timer.new()
+		_demo_notification_timer.wait_time = GameConfig.DEMO_NOTIFICATION_INTERVAL
+		_demo_notification_timer.one_shot = false
+		_demo_notification_timer.timeout.connect(_on_demo_notification_timeout)
+		add_child(_demo_notification_timer)
+		_demo_notification_timer.start()
+		_add_demo_backlog()
 	if user.spins < GameConfig.SPIN_REGEN_CAP:
 		_regen_timer.start()
 	_refresh_rare_slot_button()
@@ -595,3 +609,68 @@ func _on_rare_slot_machine_button_pressed() -> void:
 		return
 	rare_slot_machine.spin_button.disabled = false
 	rare_slot_machine.show()
+
+# --- Notifications ---
+
+func add_notification(text: String, seconds_ago: int = 0) -> void:
+	notifications.push_front({
+		"text": text,
+		"time": _time_string(seconds_ago),
+	})
+	if notifications.size() > MAX_NOTIFICATIONS:
+		notifications.pop_back()
+	unread_notifications += 1
+	_refresh_notifications_button()
+
+
+## Local time as "YYYY-MM-DD HH:MM:SS", optionally some seconds in the past.
+func _time_string(seconds_ago: int = 0) -> String:
+	var bias_minutes: int = Time.get_time_zone_from_system()["bias"]
+	var local_unix := int(Time.get_unix_time_from_system()) + bias_minutes * 60 - seconds_ago
+	return Time.get_datetime_string_from_unix_time(local_unix, true)
+
+
+func mark_notifications_read() -> void:
+	unread_notifications = 0
+	_refresh_notifications_button()
+
+
+func _refresh_notifications_button() -> void:
+	if notifications_button == null:
+		return
+	if unread_notifications > 0:
+		notifications_button.text = "Alerts (%d)" % unread_notifications
+	else:
+		notifications_button.text = "Alerts"
+
+
+func open_notifications() -> void:
+	if _notifications_popup != null and is_instance_valid(_notifications_popup):
+		return
+	_notifications_popup = NotificationsPopup.create(self)
+	_notifications_popup.closed.connect(_on_notifications_closed)
+	add_child(_notifications_popup)
+
+
+func _on_notifications_closed() -> void:
+	_notifications_popup = null
+
+func _on_demo_notification_timeout() -> void:
+	var raider := "Player #%d" % randi_range(1000, 9999)
+	var options: Array[String] = [
+		"%s just raided your tank and stole a fish!" % raider,
+		"%s tried to raid your tank but failed." % raider,
+	]
+	if not user.tank.fishes.is_empty():
+		var f: FishData = user.tank.fishes.pick_random()
+		options.append("Your %s just died." % f.species_id)
+	add_notification(options.pick_random())
+
+## Fake "while you were away" history, oldest first so the newest ends up on top.
+func _add_demo_backlog() -> void:
+	var raider := "Player #%d" % randi_range(1000, 9999)
+	add_notification("%s raided your tank and stole %d fish!" % [raider, randi_range(1, 3)], 5 * 3600)
+	add_notification("Player #%d tried to raid your tank but failed." % randi_range(1000, 9999), 2 * 3600)
+	if not user.tank.fishes.is_empty():
+		var f: FishData = user.tank.fishes.pick_random()
+		add_notification("Your %s died." % f.species_id, 40 * 60)

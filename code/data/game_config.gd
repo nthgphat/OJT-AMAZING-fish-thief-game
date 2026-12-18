@@ -50,3 +50,7 @@ const EGG_RUSH_PRICE := 100
 ## Tỉ lệ ra trứng hiếm khi sinh sản. Cá thường 10%, cá hiếm 50%; ghép đôi lấy trung bình.
 const COMMON_FISH_RARE_EGG_CHANCE := 0.1
 const RARE_FISH_RARE_EGG_CHANCE := 0.5
+
+## Demo notifications: fake events that only fill the Alerts list (nothing really happens).
+const DEMO_NOTIFICATIONS_ENABLED := true
+const DEMO_NOTIFICATION_INTERVAL := 30.0
